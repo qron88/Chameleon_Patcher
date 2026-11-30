@@ -81,10 +81,19 @@ jobs:
           $ErrorActionPreference = 'Continue'
           $tag = $env:GITHUB_REF_NAME
           $exe = "Chameleon-Patcher-$($env:VERSION).exe"
+          # Extract the changelog section for this tag from CHANGELOG.md.
+          # Matches "## [1.3.0] - 2026-11-30" and captures everything until the next "## [".
+          $version = $env:VERSION
+          $pattern = "(?ms)^## \[$([regex]::Escape($version))\].*?(?=^## \[|\z)"
+          $m = [regex]::Match((Get-Content -LiteralPath CHANGELOG.md -Raw), $pattern)
+          $notes = if ($m.Success) { $m.Value.Trim() } else { "See CHANGELOG.md for what changed in $tag." }
           gh release view $tag 2> $null | Out-Null
           if ($LASTEXITCODE -ne 0) {
-              gh release create $tag --title $tag --notes "See CHANGELOG.md for what changed in $tag." --verify-tag
+              gh release create $tag --title $tag --notes $notes --verify-tag
               if ($LASTEXITCODE -ne 0) { throw 'gh release create failed.' }
+          } else {
+              gh release edit $tag --notes $notes
+              if ($LASTEXITCODE -ne 0) { throw 'gh release edit failed.' }
           }
           # --clobber: the file built here, from the tagged commit, is the one the hash describes.
           gh release upload $tag $exe "$exe.sha256" --clobber
