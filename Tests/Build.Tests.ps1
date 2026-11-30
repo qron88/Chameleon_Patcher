@@ -20,13 +20,7 @@ $script:IconSrc    = Join-Path $RepoRoot 'Assets\Chameleon.ico'
 # Chameleon-Patcher.cs matches on the same constant. Keep the two in step.
 $script:PayloadPrefix = 'Scripts/'
 
-function New-ScratchDir {
-    param([string]$Hint = 'scratch')
-    $root = Join-Path ([System.IO.Path]::GetTempPath()) 'chameleon-patcher-tests'
-    $dir = Join-Path $root ($Hint + '-' + [System.Guid]::NewGuid().ToString('N').Substring(0, 8))
-    New-Item -ItemType Directory -Path $dir -Force | Out-Null
-    return $dir
-}
+. (Join-Path $PSScriptRoot 'TestHelpers.ps1')
 
 # Assembly.Load(byte[]) reads the image from memory, so the built file is never locked.
 function Get-EmbeddedPayloadNames {

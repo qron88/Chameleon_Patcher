@@ -152,7 +152,8 @@ function Get-BootSigningState {
                      the boot that is RUNNING: "bcdedit /set testsigning on" without a reboot is
                      still $false here, which is the honest answer to "will the driver load now".
         SecureBoot   SecureBoot\State\UEFISecureBootEnabled. With Secure Boot on, Windows refuses
-                     to turn Test Signing on at all, so a self-signed driver cannot load.
+                     to turn Test Signing on at all. Reported for the log; it does not stop a
+                     package patched by this toolkit from loading (see Get-BootSigningAdvice).
     #>
     $test = $null; $secure = $null
     try {
@@ -171,14 +172,25 @@ function Get-BootSigningAdvice {
       The warning lines (possibly none) a boot state earns, shared by the pipeline's preflight and
       Approve-DriverPatchCert.ps1 so both say the same thing. Takes the state as a parameter so the
       wording is testable without touching the machine.
+
+      Up to 1.2.1 this warned that with Secure Boot on or Test Signing off "a driver signed with a
+      self-signed certificate cannot load". That is true of a driver whose BINARIES are self-signed
+      and not of what this toolkit produces. The patch edits INFs only; nvlddmkm.sys keeps NVIDIA's
+      own embedded signature, and that is what the kernel checks when it loads the file. The
+      self-signed part is the catalog, which Plug and Play checks when the package is installed,
+      and for that a certificate in LocalMachine\Root is enough. Measured 2026-11-30 on Windows 11
+      26200 with Secure Boot ON, Test Signing OFF and memory integrity (HVCI) running: a patched
+      621.40 package installed and nvlddmkm.sys loaded on an RTX A2000m (see CHANGELOG, 1.3.0).
+
+      So neither state earns a warning any more. The one thing still worth saying is the reverse:
+      Test Signing that is ON is not needed for this package, and it lowers driver signature
+      enforcement for everything else. A source taken with -SkipSourceVerification whose binaries
+      were modified is outside this statement - such a file has no valid signature of its own.
     #>
     param([Parameter(Mandatory = $true)]$State)
     $lines = @()
-    if ($State.SecureBoot -eq $true) {
-        $lines += "Secure Boot is ON. Windows will not enable Test Signing while it is on, so a driver signed with a self-signed certificate cannot load on this PC until Secure Boot is turned off in the firmware setup."
-    }
-    if ($State.TestSigning -eq $false) {
-        $lines += "Test Signing mode is OFF on this boot. Trusting the certificate alone will not let the patched driver load - run 'bcdedit /set testsigning on' (elevated, Secure Boot off) and reboot, or disable driver signature enforcement for one boot."
+    if ($State.TestSigning -eq $true) {
+        $lines += "Test Signing mode is ON on this boot. A package patched by this toolkit does not need it: the driver binaries keep NVIDIA's own signatures and only the catalog is re-signed. Test Signing lowers driver signature enforcement for the whole system - if nothing else on this PC needs it, turn it off with 'bcdedit /set testsigning off' (elevated) and reboot."
     }
     return $lines
 }

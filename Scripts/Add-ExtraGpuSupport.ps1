@@ -92,20 +92,6 @@ function Find-DeviceBlocks {
     return $blocks
 }
 
-function Find-SectionBounds {
-    param([string[]]$Lines, [string]$SectionName)
-    for ($i = 0; $i -lt $Lines.Count; $i++) {
-        if ($Lines[$i].Trim() -eq "[$SectionName]") {
-            $end = $Lines.Count
-            for ($j = $i + 1; $j -lt $Lines.Count; $j++) {
-                if ($Lines[$j] -match $script:InfSectionHeaderRx) { $end = $j; break }
-            }
-            return [PSCustomObject]@{ HeaderIndex = $i; EndIndex = $end }
-        }
-    }
-    return $null
-}
-
 function Get-StringsSectionBounds {
     param([string[]]$Lines)
     for ($i = 0; $i -lt $Lines.Count; $i++) {
@@ -204,7 +190,8 @@ function Patch-InfFile {
         $familyLines = @()
         $mergeNote = ""
         if (-not $targetSection) {
-            $family = $entry.template_section_family
+            # Written out in the entry, or shared with another entry of this INF (a key reference).
+            $family = Get-WhitelistTemplateFamily -Entry $entry -InfEntries $Entries
             if (-not $family -or -not ($family.PSObject.Properties | Where-Object Name -eq '_base')) {
                 Write-Warning "No template body captured for DEV_$dev/$subsys - skipping (would create empty section)."
                 continue

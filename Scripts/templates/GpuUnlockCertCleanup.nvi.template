@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<nvi name="GpuUnlockCertCleanup" title="${{title}}" version="${{version}}" versionText="${{version}}" timestamp="2026-11-30T00:00:00" disposition="default" hidden="false" hasDriver="true" no-arp="true" installerMin="2.1002.158.1207" bare="false" diskSpaceForBare="1" continueOnFailure="true">
+	<filter name="32bit" platform="x86"/>
+	<filter name="64bit" platform="amd64"/>
+	<constraints>
+	</constraints>
+	<dependencies>
+	</dependencies>
+	<properties>
+	</properties>
+	<manifest>
+		<file name="GpuUnlockCertCleanup.nvi" sizeKB="4"/></manifest>
+	<phases>
+	</phases>
+	<strings>
+		<string name="title" value="Chameleon cert. cleanup"/>
+		<string name="version" value="1.0"/>
+		<string name="packageType" value="full"/>
+		<string name="InstallText" value="${{InstallOnlyText}}"/>
+	</strings>
+	<strings>
+		<localized locale="0x0409">
+			<string name="title" value="Chameleon cert. cleanup"/>
+			<string name="InstallSafeModeBlockedMessage" value="${{title}} cannot be installed in safe mode."/>
+			<string name="ErrorInstallerAlreadyRunning" value="Other installations are running. Finish the other installations then try again."/>
+			<string name="InstallNotNeeded" value="Installation of ${{title}} not needed."/>
+			<string name="InstallOnlyText" value="This removes the Chameleon certificate from the trusted root and trusted publisher stores again, after the graphics driver has been installed. The installed driver keeps working. Installing this package again needs the certificate option ticked again. Not verified across a Windows feature update. Leave unchecked to keep the certificate trusted."/>
+		</localized>
+		<localized locale="0x0415">
+			<string name="title" value="Chameleon cert. cleanup"/>
+			<string name="InstallSafeModeBlockedMessage" value="Nie mozna zainstalowac ${{title}} w trybie awaryjnym."/>
+			<string name="ErrorInstallerAlreadyRunning" value="Uruchomione sa inne programy instalacyjne. Zakoncz dzialanie innych programow instalacyjnych i sprobuj ponownie."/>
+			<string name="InstallNotNeeded" value="Instalacja ${{title}} nie jest konieczna."/>
+			<string name="InstallOnlyText" value="Ta opcja usuwa certyfikat Chameleon z magazynow zaufanych korzeni (Root) i zaufanych wydawcow (TrustedPublisher) po zainstalowaniu sterownika graficznego. Zainstalowany sterownik dziala dalej. Ponowna instalacja tego pakietu wymaga ponownego zaznaczenia opcji certyfikatu. Nie sprawdzono zachowania po duzej aktualizacji systemu Windows. Pozostaw niezaznaczone, aby certyfikat pozostal zaufany."/>
+		</localized>
+	</strings>
+</nvi>

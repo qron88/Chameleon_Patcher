@@ -23,18 +23,7 @@ $script:PowerShellExe = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\p
 $script:PipelinePs1 = Join-Path $script:ScriptsDir 'Invoke-DriverPatchPipeline.ps1'
 $script:Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
-function New-ScratchDir {
-    param([string]$Hint = 'safety')
-    $root = Join-Path ([System.IO.Path]::GetTempPath()) 'chameleon-patcher-tests'
-    $dir = Join-Path $root ($Hint + '-' + [System.Guid]::NewGuid().ToString('N').Substring(0, 8))
-    New-Item -ItemType Directory -Path $dir -Force | Out-Null
-    return $dir
-}
-
-function Remove-ScratchDir {
-    param([string]$Path)
-    if ($Path -and (Test-Path -LiteralPath $Path)) { Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction SilentlyContinue }
-}
+. (Join-Path $PSScriptRoot 'TestHelpers.ps1')
 
 # One pipeline query as the GUI makes it: a fresh powershell.exe, -Json, the answer being the last
 # stdout line that starts with "{".
@@ -134,15 +123,74 @@ Describe 'Boot state without bcdedit' {
         $state = Get-BootSigningState
         ($state.TestSigning -is [bool]) | Should Be $true
     }
-    It 'warns about Secure Boot and about Test Signing being off, and stays quiet when both are fine' {
-        $both = @(Get-BootSigningAdvice -State ([PSCustomObject]@{ TestSigning = $false; SecureBoot = $true }))
-        $both.Count | Should Be 2
-        ($both -join ' ') | Should Match 'Secure Boot is ON'
-        ($both -join ' ') | Should Match 'Test Signing mode is OFF'
-        @(Get-BootSigningAdvice -State ([PSCustomObject]@{ TestSigning = $true; SecureBoot = $false })).Count | Should Be 0
+    It 'does not warn about Secure Boot on or Test Signing off: the patched package loads there (1.3.0)' {
+        # Up to 1.2.1 this state earned two "cannot load" warnings. Measured otherwise: the driver
+        # binaries keep NVIDIA's signatures, only the catalog is self-signed.
+        @(Get-BootSigningAdvice -State ([PSCustomObject]@{ TestSigning = $false; SecureBoot = $true })).Count | Should Be 0
+        @(Get-BootSigningAdvice -State ([PSCustomObject]@{ TestSigning = $false; SecureBoot = $false })).Count | Should Be 0
+    }
+    It 'says that Test Signing, when it is on, is not needed' {
+        $on = @(Get-BootSigningAdvice -State ([PSCustomObject]@{ TestSigning = $true; SecureBoot = $false }))
+        $on.Count | Should Be 1
+        $on[0] | Should Match 'Test Signing mode is ON'
+        $on[0] | Should Match 'does not need it'
     }
     It 'says nothing about a state it could not read' {
         @(Get-BootSigningAdvice -State ([PSCustomObject]@{ TestSigning = $null; SecureBoot = $null })).Count | Should Be 0
+    }
+}
+
+Describe 'One-time signing key (1.3.0)' {
+    It 'is the default, and naming or keeping a key turns it off' {
+        Get-SigningKeyMode | Should Be 'OneTime'
+        Get-SigningKeyMode -KeepSigningKey | Should Be 'Persistent'
+        Get-SigningKeyMode -CertThumbprint 'AB12' | Should Be 'Persistent'
+        Get-SigningKeyMode -PfxPath 'C:\x\key.pfx' | Should Be 'Persistent'
+        Get-SigningKeyMode -KeepSigningKey:$false -CertThumbprint '' -PfxPath '' | Should Be 'OneTime'
+    }
+    It 'gives a one-time certificate a time-stamped subject the project patterns still recognise' {
+        $a = Get-OneTimeSigningSubject -Now ([datetime]'2026-11-30T13:10:39')
+        $b = Get-OneTimeSigningSubject -Now ([datetime]'2026-11-30T13:10:40')
+        $a | Should Be 'CN=Chameleon Project - Customised driver for Nvidia GPU (one-time key 20261130-131039)'
+        $a | Should Not Be $b
+        Test-DriverPatchSubject -Subject $a | Should Be $true
+    }
+    It 'reports a key that is not in the store as gone, and an empty thumbprint as not removed' {
+        # Read-only against the store: forty zeros is nobody's certificate.
+        Remove-SigningKey -Thumbprint ('0' * 40) | Should Be $true
+        Remove-SigningKey -Thumbprint '--' | Should Be $false
+    }
+    It 'the pipeline deletes the one-time key after signing and again in its finally block' {
+        # Text check on purpose: the real thing needs a certificate store and the WDK. What must not
+        # regress is that the key is deleted on BOTH paths - after a successful signing and when the
+        # run dies between minting and signing.
+        $text = [System.IO.File]::ReadAllText($script:PipelinePs1)
+        @([regex]::Matches($text, 'Remove-SigningKey -Thumbprint \$oneTimeKeyPending')).Count | Should Be 2
+        $text | Should Match '(?s)finally\s*\{.*Remove-SigningKey -Thumbprint \$oneTimeKeyPending'
+        $text | Should Match 'Get-SigningKeyMode -KeepSigningKey:\$KeepSigningKey -CertThumbprint \$CertThumbprint -PfxPath \$PfxPath'
+    }
+    It 'the pipeline rebuilds the catalog before it mints the certificate, and only signs after' {
+        # The key must not exist while Inf2Cat runs (minutes to an hour). Order in the script text:
+        # the -CatalogOnly call, then the minting, then the -SignOnly call, then the deletion.
+        $text = [System.IO.File]::ReadAllText($script:PipelinePs1)
+        $catalog = $text.IndexOf('-CatalogOnly')
+        $mint = $text.IndexOf('"New-DriverSigningCert.ps1") @newCertArgs')
+        $sign = $text.IndexOf('SignOnly          = $true')
+        $delete = $text.IndexOf('Remove-SigningKey -Thumbprint $oneTimeKeyPending')
+        ($catalog -gt 0 -and $mint -gt 0 -and $sign -gt 0 -and $delete -gt 0) | Should Be $true
+        ($catalog -lt $mint) | Should Be $true
+        ($mint -lt $sign) | Should Be $true
+        ($sign -lt $delete) | Should Be $true
+        # And nothing between the minting and the signing call may run Inf2Cat.
+        $text.Substring($mint, $sign - $mint) | Should Not Match 'CatalogOnly|Inf2Cat\.exe'
+    }
+    It 'Sign-DriverPackage.ps1 refuses both halves at once, and -SignOnly without a catalog' {
+        $dir = New-ScratchDir -Hint 'signhalves'
+        try {
+            $signPs1 = Join-Path $script:ScriptsDir 'Sign-DriverPackage.ps1'
+            { & $signPs1 -DisplayDriverPath $dir -CatalogOnly -SignOnly } | Should Throw 'two halves'
+        }
+        finally { Remove-ScratchDir -Path $dir }
     }
 }
 

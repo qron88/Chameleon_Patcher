@@ -89,6 +89,33 @@ function Get-WhitelistEntries {
     return $entries
 }
 
+function Get-WhitelistTemplateFamily {
+    <#
+       The captured section family of a whitelist entry. "template_section_family" is either the
+       family itself (an object: "_base" plus companions) or a STRING naming the "key" of another
+       entry of the same INF whose family this entry shares. 61 entries carried 12 distinct
+       families, each written out in full, which was two thirds of whitelist.json; the reference
+       form states "same as that one" once.
+
+       Returns the family object, or $null when the entry has none (the caller's existing "no
+       template captured" case). A reference that does not resolve to an entry with an inline
+       family throws: silently treating a typo as "no template" would drop a GPU from the package.
+       References do not chain.
+    #>
+    param(
+        [Parameter(Mandatory = $true)]$Entry,
+        [array]$InfEntries = @()
+    )
+    $family = $Entry.template_section_family
+    if ($family -isnot [string]) { return $family }
+    if (-not $family) { return $null }
+    $target = @($InfEntries | Where-Object { $_.key -eq $family -and $_.template_section_family -and $_.template_section_family -isnot [string] })
+    if ($target.Count -ne 1) {
+        throw "whitelist.json: entry '$($Entry.key)' takes its template_section_family from '$family', but $($target.Count) entries of the same INF have that key with a family written out. A reference must name exactly one such entry."
+    }
+    return $target[0].template_section_family
+}
+
 function Test-WhitelistCoversDevice {
     <#
        The whitelist half of the rule Test-InfDeviceIdMatch applies to INF lines: an entry with no

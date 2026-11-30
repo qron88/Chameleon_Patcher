@@ -123,25 +123,28 @@ Preflight: checking tools and signing identity...
   7z:       <path>\7z.exe
   Inf2Cat:  <Windows Kits>\10\bin\10.0.28000.0\x86\Inf2Cat.exe
   signtool: <Windows Kits>\10\bin\10.0.28000.0\x64\signtool.exe
-  cert:     <thumbprint> (from certificate store - no password needed)
+  cert:     one-time - minted for this run, its private key is deleted right after signing
 ```
 
 ## Version
 
 The version is declared once, as assembly attributes at the top of `Source\Chameleon-Patcher.cs`
-(currently **1.2.1**):
+(currently **1.3.0**):
 
 ```csharp
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.1.0")]
-[assembly: AssemblyInformationalVersion("1.2.1")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyInformationalVersion("1.3.0")]
 ```
 
 Everything else reads that one declaration back, so it appears in four places: the **file name** of
-the built executables (`Chameleon-Patcher-1.2.1.exe`, `Chameleon-Patcher-Overlay-1.2.1.exe`), the
-**window title bar** (`Chameleon Patcher 1.2.1`), the file's **Win32 version resource** (`csc.exe` folds it in, no
-`.rc` to maintain, so Explorer's Details tab and `(Get-Item Chameleon-Patcher-1.2.1.exe).VersionInfo` show
-it), and **every patch log header**, stamped at runtime. Bumping a release means editing those
+the built executables (`Chameleon-Patcher-1.3.0.exe`, `Chameleon-Patcher-Overlay-1.3.0.exe`), the
+**window title bar** (`Chameleon Patcher 1.3.0`), the file's **Win32 version resource** (`csc.exe` folds it in, no
+`.rc` to maintain, so Explorer's Details tab and `(Get-Item Chameleon-Patcher-1.3.0.exe).VersionInfo` show
+it), and **every patch log header**, stamped at runtime. A new feature, or a change in what a
+run does by default, bumps the second number (1.2.1 -> 1.3.0); a fix to something that already exists
+bumps the third (1.1.0 -> 1.1.1). A pre-release suffix, if one is ever used, belongs in the
+informational version only; the file version stays numeric. Bumping a release means editing those
 attributes and rebuilding with `.\Source\Build.ps1`; keep `AssemblyVersion` at `x.y.0.0` and let the
 file and informational versions carry the precise one.
 

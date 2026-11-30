@@ -13,13 +13,14 @@ failure it points at the log for that run.
 
 It passes `-NonInteractive`, because the child has no attached console and a prompt would hang with
 the app showing no reason why. With it, any would-be prompt becomes a clear error in the log. In the
-normal store-signing case no password is involved at all; if you do type one, it travels in the
+normal one-time-key case no password is involved at all; if you do type one, it travels in the
 child's own environment block (`DRIVER_PATCH_PFX_PASSWORD`), never as a command-line argument, and the
 pipeline reads it and removes it from its own block before doing anything else. Until that child exits
 the variable is visible to anything running as your user.
 
-The GUI has **no certificate fields by default**: signing uses the key in your certificate store, and
-a PC with no key gets a certificate minted automatically. The `.pfx` and password fields appear only
+The GUI has **no certificate fields by default**: each run mints a one-time certificate and deletes
+its key after signing (1.3.0). There is no control for `-KeepSigningKey`; a kept key is a
+command-line choice. The `.pfx` and password fields appear only
 after ticking **"Sign with an existing certificate from a .pfx file"** - that is for signing with a
 key exported from another PC, typically one your target machines already trust. Unticking the box
 clears the password, and anything left in the fields while it is unticked is ignored. Starting a run

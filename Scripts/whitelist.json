@@ -78,72 +78,7 @@
       "subsys": "000010DE",
       "key": "NVIDIA_DEV.1E90.0000.10DE",
       "template_section_name": "Section001",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPPC = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportNvtopps = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.1E90",
       "description": "NVIDIA GeForce RTX 2080m"
     },
     {
@@ -151,72 +86,7 @@
       "subsys": null,
       "key": "NVIDIA_DEV.1E91",
       "template_section_name": "Section001",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPPC = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportNvtopps = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.1E90",
       "description": "NVIDIA GeForce RTX 2070 Super"
     },
     {
@@ -224,72 +94,7 @@
       "subsys": null,
       "key": "NVIDIA_DEV.1E93",
       "template_section_name": "Section001",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPPC = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportNvtopps = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.1E90",
       "description": "NVIDIA GeForce RTX 2080 Super"
     },
     {
@@ -297,72 +102,7 @@
       "subsys": "000010DE",
       "key": "NVIDIA_DEV.1E93.0000.10DE",
       "template_section_name": "Section001",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPPC = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportNvtopps = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.1E90",
       "description": "NVIDIA GeForce RTX 2080m Super"
     },
     {
@@ -370,72 +110,7 @@
       "subsys": null,
       "key": "NVIDIA_DEV.1ED0",
       "template_section_name": "Section001",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPPC = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportNvtopps = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.1E90",
       "description": "NVIDIA GeForce RTX 2080"
     },
     {
@@ -443,72 +118,7 @@
       "subsys": null,
       "key": "NVIDIA_DEV.1ED1",
       "template_section_name": "Section001",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPPC = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportNvtopps = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.1E90",
       "description": "NVIDIA GeForce RTX 2070 Super"
     },
     {
@@ -516,72 +126,7 @@
       "subsys": null,
       "key": "NVIDIA_DEV.1ED3",
       "template_section_name": "Section001",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPPC = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportNvtopps = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.1E90",
       "description": "NVIDIA GeForce RTX 2080 Super"
     },
     {
@@ -589,72 +134,7 @@
       "subsys": null,
       "key": "NVIDIA_DEV.1F10",
       "template_section_name": "Section001",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPPC = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportNvtopps = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.1E90",
       "description": "NVIDIA GeForce RTX 2070"
     },
     {
@@ -662,72 +142,7 @@
       "subsys": null,
       "key": "NVIDIA_DEV.1F11",
       "template_section_name": "Section001",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPPC = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportNvtopps = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.1E90",
       "description": "NVIDIA GeForce RTX 2060"
     },
     {
@@ -735,72 +150,7 @@
       "subsys": null,
       "key": "NVIDIA_DEV.1F12",
       "template_section_name": "Section001",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPPC = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportNvtopps = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.1E90",
       "description": "NVIDIA GeForce RTX 2060"
     },
     {
@@ -808,72 +158,7 @@
       "subsys": null,
       "key": "NVIDIA_DEV.1F14",
       "template_section_name": "Section001",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPPC = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportNvtopps = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.1E90",
       "description": "NVIDIA GeForce RTX 2070"
     },
     {
@@ -881,72 +166,7 @@
       "subsys": "000010DE",
       "key": "NVIDIA_DEV.1F14.0000.10DE",
       "template_section_name": "Section001",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPPC = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportNvtopps = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.1E90",
       "description": "NVIDIA GeForce RTX 2070m"
     },
     {
@@ -954,72 +174,7 @@
       "subsys": null,
       "key": "NVIDIA_DEV.1F15",
       "template_section_name": "Section001",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPPC = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportNvtopps = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.1E90",
       "description": "NVIDIA GeForce RTX 2060"
     },
     {
@@ -1107,72 +262,7 @@
       "subsys": null,
       "key": "NVIDIA_DEV.1F50",
       "template_section_name": "Section001",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPPC = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportNvtopps = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.1E90",
       "description": "NVIDIA GeForce RTX 2070"
     },
     {
@@ -1180,72 +270,7 @@
       "subsys": null,
       "key": "NVIDIA_DEV.1F51",
       "template_section_name": "Section001",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPPC = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportNvtopps = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.1E90",
       "description": "NVIDIA GeForce RTX 2060"
     },
     {
@@ -1253,72 +278,7 @@
       "subsys": null,
       "key": "NVIDIA_DEV.1F52",
       "template_section_name": "Section001",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPPC = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportNvtopps = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.1E90",
       "description": "NVIDIA GeForce RTX 2060"
     },
     {
@@ -1326,72 +286,7 @@
       "subsys": null,
       "key": "NVIDIA_DEV.1F54",
       "template_section_name": "Section001",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPPC = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportNvtopps = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.1E90",
       "description": "NVIDIA GeForce RTX 2070"
     },
     {
@@ -1399,72 +294,7 @@
       "subsys": null,
       "key": "NVIDIA_DEV.1F55",
       "template_section_name": "Section001",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPPC = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportNvtopps = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.1E90",
       "description": "NVIDIA GeForce RTX 2060"
     },
     {
@@ -1692,70 +522,7 @@
       "subsys": "00000000",
       "key": "NVIDIA_DEV.249C.0000.0000",
       "template_section_name": "Section021",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.2420.0000.10DE",
       "description": "NVIDIA GeForce RTX 3080m"
     },
     {
@@ -1763,70 +530,7 @@
       "subsys": "000010DE",
       "key": "NVIDIA_DEV.249C.0000.10DE",
       "template_section_name": "Section021",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.2420.0000.10DE",
       "description": "NVIDIA GeForce RTX 3080m"
     },
     {
@@ -1834,70 +538,7 @@
       "subsys": "44494D50",
       "key": "NVIDIA_DEV.249C.4449.4D50",
       "template_section_name": "Section021",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.2420.0000.10DE",
       "description": "NVIDIA GeForce RTX 3080m"
     },
     {
@@ -1905,70 +546,7 @@
       "subsys": "00000000",
       "key": "NVIDIA_DEV.249D.0000.0000",
       "template_section_name": "Section021",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.2420.0000.10DE",
       "description": "NVIDIA GeForce RTX 3070m"
     },
     {
@@ -1976,70 +554,7 @@
       "subsys": "000010DE",
       "key": "NVIDIA_DEV.249D.0000.10DE",
       "template_section_name": "Section021",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.2420.0000.10DE",
       "description": "NVIDIA GeForce RTX 3070m"
     },
     {
@@ -2047,70 +562,7 @@
       "subsys": "44494D50",
       "key": "NVIDIA_DEV.249D.4449.4D50",
       "template_section_name": "Section021",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.2420.0000.10DE",
       "description": "NVIDIA GeForce RTX 3070m"
     },
     {
@@ -2118,70 +570,7 @@
       "subsys": "000010DE",
       "key": "NVIDIA_DEV.24A0.0000.10DE",
       "template_section_name": "Section021",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.2420.0000.10DE",
       "description": "NVIDIA GeForce RTX 3070m Ti"
     },
     {
@@ -2267,76 +656,7 @@
       "subsys": "000010DE",
       "key": "NVIDIA_DEV.24BA.0000.10DE",
       "template_section_name": "Section024",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 3",
-          "NVSupportDisableRAS = 1",
-          "NVSupportNGX = 2",
-          "NVSupportNVWmi = 2",
-          "NVSupportNVWmiForOEM = 2",
-          "NVSupportNview = 1",
-          "NVSupportNviewForOEM = 1",
-          "NVSupportPerfDriver = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NoNVAPPSupportOEM = 1",
-          "NoNVAPPSupportUDA = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__02,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall",
-          "AddService = NVWMI, 0x00000800, nv_nvwmi_serviceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.2438.0000.10DE",
       "description": "NVIDIA RTX A4500m"
     },
     {
@@ -2344,70 +664,7 @@
       "subsys": "397E1462",
       "key": "NVIDIA_DEV.2501.397E.1462",
       "template_section_name": "Section021",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.2420.0000.10DE",
       "description": "NVIDIA GeForce RTX 3060 SUPER"
     },
     {
@@ -2415,70 +672,7 @@
       "subsys": "87E81043",
       "key": "NVIDIA_DEV.2501.87E8.1043",
       "template_section_name": "Section021",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.2420.0000.10DE",
       "description": "NVIDIA GeForce RTX 3060m"
     },
     {
@@ -2486,70 +680,7 @@
       "subsys": "000010DE",
       "key": "NVIDIA_DEV.2520.0000.10DE",
       "template_section_name": "Section021",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.2420.0000.10DE",
       "description": "NVIDIA GeForce RTX 3060m"
     },
     {
@@ -2557,70 +688,7 @@
       "subsys": "44494D50",
       "key": "NVIDIA_DEV.2520.4449.4D50",
       "template_section_name": "Section021",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.2420.0000.10DE",
       "description": "NVIDIA GeForce RTX 3060m"
     },
     {
@@ -2700,71 +768,7 @@
       "subsys": "000010DE",
       "key": "NVIDIA_DEV.25A2.0000.10DE",
       "template_section_name": "Section029",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DLSS_Scaling_Bucket = 1",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.25A0.0000.10DE",
       "description": "NVIDIA GeForce RTX 3050m"
     },
     {
@@ -2772,71 +776,7 @@
       "subsys": "000010DE",
       "key": "NVIDIA_DEV.25A5.0000.10DE",
       "template_section_name": "Section029",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DLSS_Scaling_Bucket = 1",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.25A0.0000.10DE",
       "description": "NVIDIA GeForce RTX 3050m"
     },
     {
@@ -2844,72 +784,7 @@
       "subsys": "3AF817AA",
       "key": "NVIDIA_DEV.25AD.3AF8.17AA",
       "template_section_name": "Section001",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPPC = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportNvtopps = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.1E90",
       "description": "NVIDIA GeForce RTX 2050"
     },
     {
@@ -2917,76 +792,7 @@
       "subsys": "000010DE",
       "key": "NVIDIA_DEV.25B8.0000.10DE",
       "template_section_name": "Section024",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 3",
-          "NVSupportDisableRAS = 1",
-          "NVSupportNGX = 2",
-          "NVSupportNVWmi = 2",
-          "NVSupportNVWmiForOEM = 2",
-          "NVSupportNview = 1",
-          "NVSupportNviewForOEM = 1",
-          "NVSupportPerfDriver = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NoNVAPPSupportOEM = 1",
-          "NoNVAPPSupportUDA = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__02,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall",
-          "AddService = NVWMI, 0x00000800, nv_nvwmi_serviceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.2438.0000.10DE",
       "description": "NVIDIA RTX A2000m"
     },
     {
@@ -2994,76 +800,7 @@
       "subsys": "106C1043",
       "key": "NVIDIA_DEV.25B8.106C.1043",
       "template_section_name": "Section024",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 3",
-          "NVSupportDisableRAS = 1",
-          "NVSupportNGX = 2",
-          "NVSupportNVWmi = 2",
-          "NVSupportNVWmiForOEM = 2",
-          "NVSupportNview = 1",
-          "NVSupportNviewForOEM = 1",
-          "NVSupportPerfDriver = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NoNVAPPSupportOEM = 1",
-          "NoNVAPPSupportUDA = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__02,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall",
-          "AddService = NVWMI, 0x00000800, nv_nvwmi_serviceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.2438.0000.10DE",
       "description": "NVIDIA RTX A2000m"
     },
     {
@@ -3071,76 +808,7 @@
       "subsys": "000010DE",
       "key": "NVIDIA_DEV.25BA.0000.10DE",
       "template_section_name": "Section024",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 3",
-          "NVSupportDisableRAS = 1",
-          "NVSupportNGX = 2",
-          "NVSupportNVWmi = 2",
-          "NVSupportNVWmiForOEM = 2",
-          "NVSupportNview = 1",
-          "NVSupportNviewForOEM = 1",
-          "NVSupportPerfDriver = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NoNVAPPSupportOEM = 1",
-          "NoNVAPPSupportUDA = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__02,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall",
-          "AddService = NVWMI, 0x00000800, nv_nvwmi_serviceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.2438.0000.10DE",
       "description": "NVIDIA RTX A2000m"
     },
     {
@@ -3148,76 +816,7 @@
       "subsys": "000010DE",
       "key": "NVIDIA_DEV.25BC.0000.10DE",
       "template_section_name": "Section024",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 3",
-          "NVSupportDisableRAS = 1",
-          "NVSupportNGX = 2",
-          "NVSupportNVWmi = 2",
-          "NVSupportNVWmiForOEM = 2",
-          "NVSupportNview = 1",
-          "NVSupportNviewForOEM = 1",
-          "NVSupportPerfDriver = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NoNVAPPSupportOEM = 1",
-          "NoNVAPPSupportUDA = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__02,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall",
-          "AddService = NVWMI, 0x00000800, nv_nvwmi_serviceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.2438.0000.10DE",
       "description": "NVIDIA RTX A1000m"
     },
     {
@@ -3225,76 +824,7 @@
       "subsys": "000010DE",
       "key": "NVIDIA_DEV.25FA.0000.10DE",
       "template_section_name": "Section024",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__01",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 3",
-          "NVSupportDisableRAS = 1",
-          "NVSupportNGX = 2",
-          "NVSupportNVWmi = 2",
-          "NVSupportNVWmiForOEM = 2",
-          "NVSupportNview = 1",
-          "NVSupportNviewForOEM = 1",
-          "NVSupportPerfDriver = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NoNVAPPSupportOEM = 1",
-          "NoNVAPPSupportUDA = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__02,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall",
-          "AddService = NVWMI, 0x00000800, nv_nvwmi_serviceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.2438.0000.10DE",
       "description": "NVIDIA RTX A2000m"
     },
     {
@@ -3451,71 +981,7 @@
       "subsys": "000010DE",
       "key": "NVIDIA_DEV.2757.0000.10DE",
       "template_section_name": "Section031",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__10",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__02",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__06",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DLSS_Scaling_Bucket = 1",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.2717.0000.10DE",
       "description": "NVIDIA GeForce RTX 4090m"
     },
     {
@@ -3523,71 +989,7 @@
       "subsys": "000010DE",
       "key": "NVIDIA_DEV.27A0.0000.10DE",
       "template_section_name": "Section031",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__10",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__02",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__06",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DLSS_Scaling_Bucket = 1",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.2717.0000.10DE",
       "description": "NVIDIA GeForce RTX 4080m"
     },
     {
@@ -3595,77 +997,7 @@
       "subsys": "000010DE",
       "key": "NVIDIA_DEV.27BA.0000.10DE",
       "template_section_name": "Section032",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__09",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__02",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__06",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DLSS_Scaling_Bucket = 1",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 3",
-          "NVSupportDisableRAS = 1",
-          "NVSupportNGX = 2",
-          "NVSupportNVWmi = 2",
-          "NVSupportNVWmiForOEM = 2",
-          "NVSupportNview = 1",
-          "NVSupportNviewForOEM = 1",
-          "NVSupportPerfDriver = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NoNVAPPSupportOEM = 1",
-          "NoNVAPPSupportUDA = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__02,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall",
-          "AddService = NVWMI, 0x00000800, nv_nvwmi_serviceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.24B7.0000.10DE",
       "description": "NVIDIA RTX 4000 Ada Generation Laptop GPU"
     },
     {
@@ -3673,77 +1005,7 @@
       "subsys": "000010DE",
       "key": "NVIDIA_DEV.27BB.0000.10DE",
       "template_section_name": "Section032",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__09",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__02",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__06",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DLSS_Scaling_Bucket = 1",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 3",
-          "NVSupportDisableRAS = 1",
-          "NVSupportNGX = 2",
-          "NVSupportNVWmi = 2",
-          "NVSupportNVWmiForOEM = 2",
-          "NVSupportNview = 1",
-          "NVSupportNviewForOEM = 1",
-          "NVSupportPerfDriver = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NoNVAPPSupportOEM = 1",
-          "NoNVAPPSupportUDA = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__02,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall",
-          "AddService = NVWMI, 0x00000800, nv_nvwmi_serviceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.24B7.0000.10DE",
       "description": "NVIDIA RTX 3500 Ada Generation Laptop GPU"
     },
     {
@@ -3751,71 +1013,7 @@
       "subsys": "000010DE",
       "key": "NVIDIA_DEV.27E0.0000.10DE",
       "template_section_name": "Section031",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__10",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__02",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__06",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DLSS_Scaling_Bucket = 1",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.2717.0000.10DE",
       "description": "NVIDIA GeForce RTX 4080m"
     },
     {
@@ -3895,71 +1093,7 @@
       "subsys": "000010DE",
       "key": "NVIDIA_DEV.2860.0000.10DE",
       "template_section_name": "Section030",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__09",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__02",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__06",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DLSS_Scaling_Bucket = 1",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.2820.0000.10DE",
       "description": "NVIDIA GeForce RTX 4070m"
     },
     {
@@ -3967,71 +1101,7 @@
       "subsys": "000010DE",
       "key": "NVIDIA_DEV.28A0.0000.10DE",
       "template_section_name": "Section030",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__09",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__02",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__06",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DLSS_Scaling_Bucket = 1",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.2820.0000.10DE",
       "description": "NVIDIA GeForce RTX 4060m"
     },
     {
@@ -4039,71 +1109,7 @@
       "subsys": "000010DE",
       "key": "NVIDIA_DEV.28A1.0000.10DE",
       "template_section_name": "Section030",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__09",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__02",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__06",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DLSS_Scaling_Bucket = 1",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 1",
-          "NVSupportDisplayUpdate = 1",
-          "NVSupportGFExperienceUDA = 1",
-          "NVSupportNGX = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__01,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.2820.0000.10DE",
       "description": "NVIDIA GeForce RTX 4050m"
     },
     {
@@ -4111,77 +1117,7 @@
       "subsys": "000010DE",
       "key": "NVIDIA_DEV.28B8.0000.10DE",
       "template_section_name": "Section032",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg__01",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__09",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg__01",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__02",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__06",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles__01",
-          "CopyINF = nvppc.inf",
-          "DLSS_Scaling_Bucket = 1",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVRemoveDisplayPhantoms = 1",
-          "NVSupportAnsel = 3",
-          "NVSupportDisableRAS = 1",
-          "NVSupportNGX = 2",
-          "NVSupportNVWmi = 2",
-          "NVSupportNVWmiForOEM = 2",
-          "NVSupportNview = 1",
-          "NVSupportNviewForOEM = 1",
-          "NVSupportPerfDriver = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NoNVAPPSupportOEM = 1",
-          "NoNVAPPSupportUDA = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportTelemetry = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__02,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall",
-          "AddService = NVWMI, 0x00000800, nv_nvwmi_serviceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.24B7.0000.10DE",
       "description": "NVIDIA RTX 2000 Ada Generation Laptop GPU"
     },
     {
@@ -4347,83 +1283,7 @@
       "subsys": "000010DE",
       "key": "NVIDIA_DEV.24B9.0000.10DE",
       "template_section_name": "Section071",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__05",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir__01",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles",
-          "CopyINF = nvpcf.inf",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowHDAudioPreStage = 1",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVCheckVersion = 1",
-          "NVSupportAnsel = 3",
-          "NVSupportDisableRAS = 1",
-          "NVSupportNGX = 2",
-          "NVSupportNVWmi = 2",
-          "NVSupportNVWmiForOEM = 2",
-          "NVSupportNview = 1",
-          "NVSupportNviewForOEM = 1",
-          "NVSupportPCF = 1",
-          "NVSupportPerfDriver = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportQDExperienceOEM = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NoNVAPPSupportOEM = 1",
-          "NoNVAPPSupportUDA = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportNppo = 1",
-          "NvSupportTelemetry = 1",
-          "SupportNBXInstallPackage = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__04,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall__01",
-          "AddService = NVWMI, 0x00000800, nv_nvwmi_serviceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.24B8.0000.10DE",
       "description": "NVIDIA RTX A3000m"
     },
     {
@@ -4431,83 +1291,7 @@
       "subsys": "000010DE",
       "key": "NVIDIA_DEV.24BB.0000.10DE",
       "template_section_name": "Section071",
-      "template_section_family": {
-        "_base": [
-          "AddReg = nv_commonBase_addreg",
-          "AddReg = nv_commonDisplayModes_addreg",
-          "AddReg = nv_global_addreg",
-          "AddReg = nv_miscBase_addreg__05",
-          "AddReg = nv_opengl_addreg",
-          "AddReg = nv_timingRestrictions_addreg",
-          "CopyFiles = NVWMI_InstallDir",
-          "CopyFiles = NvDisplayContainer_Dir__01",
-          "CopyFiles = NvDisplayContainer_PluginsLS_Dir",
-          "CopyFiles = NvDisplayContainer_PluginsSession_Dir",
-          "CopyFiles = nv_DS_VGPU_copyfiles",
-          "CopyFiles = nv_Drs_copyfiles",
-          "CopyFiles = nv_containerSetup_copyfiles",
-          "CopyFiles = nv_cplSetup_copy_nvcpl_dll",
-          "CopyFiles = nv_cplSetup_copyfiles",
-          "CopyFiles = nv_libcuda_copyfiles",
-          "CopyFiles = nv_license_copyfiles",
-          "CopyFiles = nv_ngx_copyfiles__01",
-          "CopyFiles = nv_nvcamera_copyfiles",
-          "CopyFiles = nv_nvsmi_copyfiles",
-          "CopyFiles = nv_openCL_copyfiles",
-          "CopyFiles = nv_sysDrivers_RS_copyfiles",
-          "CopyFiles = nv_sysDrivers_copyfiles",
-          "CopyFiles = nv_system32_RS_copyfiles__01",
-          "CopyFiles = nv_system32_VGPU_copyfiles",
-          "CopyFiles = nv_system32_copyfiles__01",
-          "CopyFiles = nv_syswow64_RS_copyfiles__01",
-          "CopyFiles = nv_syswow64_VGPU_copyfiles",
-          "CopyFiles = nv_syswow64_copyfiles__01",
-          "CopyFiles = nv_telemetry_copyfiles",
-          "CopyINF = nvpcf.inf",
-          "CopyINF = nvppc.inf",
-          "DelReg = nv_dch_delreg",
-          "FeatureScore = CF",
-          "NVAllowHDAudioPreStage = 1",
-          "NVAllowMCVirtualAudioPreStage = 0",
-          "NVCheckVersion = 1",
-          "NVSupportAnsel = 3",
-          "NVSupportDisableRAS = 1",
-          "NVSupportNGX = 2",
-          "NVSupportNVWmi = 2",
-          "NVSupportNVWmiForOEM = 2",
-          "NVSupportNview = 1",
-          "NVSupportNviewForOEM = 1",
-          "NVSupportPCF = 1",
-          "NVSupportPerfDriver = 1",
-          "NVSupportPhysx = 1",
-          "NVSupportQDExperienceOEM = 1",
-          "NVSupportRTXBroadcast = 1",
-          "NVSupportRTXVoice = 1",
-          "NoNVAPPSupportOEM = 1",
-          "NoNVAPPSupportUDA = 1",
-          "NvSupportMSHybrid = 1",
-          "NvSupportNppo = 1",
-          "NvSupportTelemetry = 1",
-          "SupportNBXInstallPackage = 1"
-        ],
-        "GeneralConfigData": [
-          "MaximumDeviceMemoryConfiguration = 128",
-          "MaximumNumberOfDevices = 4"
-        ],
-        "HW": [
-          "AddReg = nv_msiSupport_addreg"
-        ],
-        "Services": [
-          "DelReg = nv_dch_service_delreg",
-          "AddService = nvlddmkm, 0x00000002, nv_nvlddmkm_serviceInstallRS__04,nv_nvlddmkm_RS_eventlogging",
-          "AddService = NVDisplay.ContainerLocalSystem, 0x00000800, NvDisplayContainer_ServiceInstall__01",
-          "AddService = NVWMI, 0x00000800, nv_nvwmi_serviceInstall"
-        ],
-        "Software": [
-          "AddSoftware = NVIDIA CoInstaller Display.Driver, 0, nv_software_install64",
-          "AddSoftware = NVIDIACorp.NVIDIAControlPanel, 0, nv_store_software_CPL_install64"
-        ]
-      },
+      "template_section_family": "NVIDIA_DEV.24B8.0000.10DE",
       "description": "NVIDIA RTX A3000m"
     }
   ]

@@ -6,9 +6,10 @@
 
 # Every subject name this project has ever issued signing certificates under: '*Chameleon*' is the
 # current name, '*Driver Patch*' the previous one, '*FrankenDriver*' the hand-patched package this
-# was reverse-engineered from. Shared by the store search in Resolve-SigningCertificate and by
-# Remove-OldDriverPatchCerts, and must match Remove-DriverPatchCert.ps1's -SubjectPattern default.
-# Add to this list rather than replacing it, or an old certificate becomes invisible to both.
+# was reverse-engineered from. The ONE list: the store search in Resolve-SigningCertificate,
+# Remove-OldDriverPatchCerts, the identity check and Remove-DriverPatchCert.ps1's -SubjectPattern
+# default all read it. Add to it rather than replacing it, or an old certificate becomes
+# invisible to all of them and quietly stays behind as an untracked trusted root.
 $script:DriverPatchSubjectPatterns = @('*Chameleon*', '*Driver Patch*', '*FrankenDriver*')
 
 function Get-SigningCerCandidates {
@@ -267,4 +268,163 @@ function Test-ProjectSigningCertificate {
     $bc = @($Certificate.Extensions | Where-Object { $_ -is [System.Security.Cryptography.X509Certificates.X509BasicConstraintsExtension] })
     if ($bc.Count -gt 0 -and $bc[0].CertificateAuthority) { return "it is a certificate authority (Basic Constraints CA=true)" }
     return $null
+}
+
+# --- One-time signing keys (1.3.0) -----------------------------------------------------------------
+function Get-SigningKeyMode {
+    <#
+       'OneTime' or 'Persistent': what happens to the private key this run signs with.
+
+       OneTime (the default since 1.3.0): the run mints its own certificate, signs the catalog and
+       deletes the private key straight away. The certificate that ends up in LocalMachine\Root then
+       vouches only for what was signed during that run - nobody, including code running as this
+       user later, can sign anything else under it, because the key no longer exists.
+
+       Persistent (the behaviour up to 1.2.1): one non-exportable key stays in Cert:\CurrentUser\My
+       and signs every later release, so trust is granted once. Chosen by -KeepSigningKey, and
+       implied by naming a key (-CertThumbprint, -PfxPath): a key someone points at is theirs to
+       keep, and deleting it would be a surprise.
+    #>
+    param(
+        [switch]$KeepSigningKey,
+        [string]$CertThumbprint,
+        [string]$PfxPath
+    )
+    if ($KeepSigningKey -or $CertThumbprint -or $PfxPath) { return 'Persistent' }
+    return 'OneTime'
+}
+
+function Get-OneTimeSigningSubject {
+    <#
+       Subject of a one-time certificate: the project name plus the moment it was minted. Every
+       one-time run leaves one more certificate behind in the trust stores of the machines that
+       installed its package, and certificates under one subject cannot be told apart in any UI
+       that lists them. The stamp is what makes "which of these belongs to the package I still
+       use" answerable. It still matches the '*Chameleon*' pattern, so resolution, the identity
+       check and Remove-DriverPatchCert.ps1 see it like any other project certificate.
+    #>
+    param([datetime]$Now = (Get-Date))
+    return ('CN=Chameleon Project - Customised driver for Nvidia GPU (one-time key ' + $Now.ToString('yyyyMMdd-HHmmss') + ')')
+}
+
+function Remove-SigningKey {
+    <#
+       Delete a signing certificate AND its private key from Cert:\CurrentUser\My. Remove-Item
+       without -DeleteKey takes the certificate out of the store and leaves the key container on
+       disk, where anything that knows its name can still open it - the opposite of what a one-time
+       key promises. Returns $true when the certificate is gone afterwards (or was never there),
+       $false when it is still listed; throws nothing, because the caller has a signed package in
+       hand either way and must be able to say what happened.
+    #>
+    param([Parameter(Mandatory = $true)][string]$Thumbprint)
+    $tp = ($Thumbprint -replace '[^0-9A-Fa-f]', '').ToUpperInvariant()
+    if (-not $tp) { return $false }
+    $path = 'Cert:\CurrentUser\My\' + $tp
+    if (-not (Test-Path -Path $path)) { return $true }
+    try { Remove-Item -Path $path -DeleteKey -ErrorAction Stop } catch { return $false }
+    return (-not (Test-Path -Path $path))
+}
+
+# --- Superseded trust entries (1.3.0) --------------------------------------------------------------
+# One-time keys mean one certificate per package, and each installed package would leave one more
+# self-signed root behind. The two places that ADD trust therefore also take the older project
+# certificates out, so the machine carries one project root at a time. The rule for "older project
+# certificate" is here, once, and is the identity check - never a subject match alone.
+$script:PatchTrustStores = @('Root', 'TrustedPublisher')
+
+function Select-SupersededPatchCertificate {
+    <#
+       From a list of certificates, the ones a newly trusted project certificate replaces: every
+       certificate that passes Test-ProjectSigningCertificate (self-signed, Code Signing, not a CA,
+       project subject) except the one being kept. One entry per thumbprint. With no thumbprint to
+       keep nothing is selected - without knowing what stays, nothing may go.
+    #>
+    param(
+        [System.Security.Cryptography.X509Certificates.X509Certificate2[]]$Certificate = @(),
+        [string]$KeepThumbprint
+    )
+    $keep = ([string]$KeepThumbprint -replace '[^0-9A-Fa-f]', '').ToUpperInvariant()
+    if ($keep.Length -ne 40) { return @() }
+    $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+    $out = @()
+    foreach ($c in @($Certificate)) {
+        if (-not $c) { continue }
+        if ($c.Thumbprint -eq $keep) { continue }
+        if (Test-ProjectSigningCertificate -Certificate $c) { continue }   # a reason came back: not ours
+        if ($seen.Add($c.Thumbprint)) { $out += $c }
+    }
+    return $out
+}
+
+function Get-TrustedPatchStoreCertificates {
+    <#
+       Every certificate in LocalMachine\Root and LocalMachine\TrustedPublisher, as
+       @{ StoreName; Certificate }. Read-only and needs no elevation. The machine stores only: the
+       CurrentUser views of these stores merely repeat the machine entries.
+    #>
+    $out = @()
+    foreach ($sn in $script:PatchTrustStores) {
+        try {
+            $st = New-Object System.Security.Cryptography.X509Certificates.X509Store($sn, 'LocalMachine')
+            $st.Open('ReadOnly')
+            foreach ($c in @($st.Certificates)) { $out += [PSCustomObject]@{ StoreName = $sn; Certificate = $c } }
+            $st.Close()
+        }
+        catch { }
+    }
+    return $out
+}
+
+function Get-PatchCertificatesFromFolder {
+    <#
+       The certificates in a Certificates folder, read from its DriverPatchSigning*.cer files (the
+       names New-DriverSigningCert.ps1 writes; Get-SigningCerCandidates is the one list). Every run
+       leaves the public certificate of its package there, so this is the patcher's own record of
+       the packages it has built - including ones installed on OTHER machines, which the build
+       PC's trust stores know nothing about. Unreadable files are skipped. Nothing here says a
+       certificate is ours: callers put the result through Select-SupersededPatchCertificate.
+    #>
+    param([string]$CertificatesDir)
+    $out = @()
+    if (-not $CertificatesDir -or -not (Test-Path -LiteralPath $CertificatesDir)) { return $out }
+    foreach ($p in @(Get-SigningCerCandidates -CertificatesDir $CertificatesDir)) {
+        if (-not (Test-Path -LiteralPath $p)) { continue }
+        try { $out += (New-Object System.Security.Cryptography.X509Certificates.X509Certificate2 $p) } catch { }
+    }
+    return $out
+}
+
+function Get-NviCertRemovalPhases {
+    <#
+       The <exe> phases that make the installer's certificate row remove superseded certificates:
+       "certutil -delstore <store> <thumbprint>" for Root and TrustedPublisher, in the two variants
+       (normal / RepairMode) the template's own -addstore phases come in. Thumbprints, not a rule
+       evaluated at install time: the list is fixed when the package is built, by the identity
+       check, and anyone can read in the .nvi exactly what will be removed. certutil answers 0 for
+       a thumbprint that is not in the store, so a package installed on another PC removes nothing
+       and fails nothing.
+    #>
+    param(
+        [string[]]$Thumbprint = @(),
+        [string]$Indent = "`t`t",
+        # Phase names must be unique within one .nvi. The cleanup component (removal of the
+        # package's own certificate after the driver is installed) uses its own prefix.
+        [ValidatePattern('^[A-Za-z]+$')][string]$PhasePrefix = 'RemoveOldGpuUnlockCert'
+    )
+    $lines = @()
+    foreach ($raw in @($Thumbprint)) {
+        $tp = ([string]$raw -replace '[^0-9A-Fa-f]', '').ToUpperInvariant()
+        if ($tp.Length -ne 40) { throw "Not a certificate thumbprint: '$raw'." }
+        foreach ($store in $script:PatchTrustStores) {
+            foreach ($variant in @(@{ Suffix = ''; Condition = '!RepairMode' }, @{ Suffix = '_repair'; Condition = 'RepairMode' })) {
+                $lines += $Indent + '<exe phase="' + $PhasePrefix + $store + '_' + $tp + $variant.Suffix + '" name="${{SystemDirectory}}\certutil.exe" when="install" progress="120" condition="' + $variant.Condition + '" autoTick="200">'
+                $lines += $Indent + "`t" + '<arg value="-delstore"/>'
+                $lines += $Indent + "`t" + '<arg value="' + $store + '"/>'
+                $lines += $Indent + "`t" + '<arg value="' + $tp + '"/>'
+                $lines += $Indent + "`t" + '<success value="0"/>'
+                $lines += $Indent + '</exe>'
+            }
+        }
+    }
+    return $lines
 }

@@ -17,18 +17,7 @@ $script:ScriptsDir = Join-Path $RepoRoot 'Scripts'
 # why every other script in Scripts\ dot-sources it. Do the same here.
 . (Join-Path $ScriptsDir 'PatchToolDiscovery.ps1')
 
-function New-ScratchDir {
-    param([string]$Hint = 'scratch')
-    $root = Join-Path ([System.IO.Path]::GetTempPath()) 'chameleon-patcher-tests'
-    $dir = Join-Path $root ($Hint + '-' + [System.Guid]::NewGuid().ToString('N').Substring(0, 8))
-    New-Item -ItemType Directory -Path $dir -Force | Out-Null
-    return $dir
-}
-
-function Remove-ScratchDir {
-    param([string]$Path)
-    if ($Path -and (Test-Path -LiteralPath $Path)) { Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction SilentlyContinue }
-}
+. (Join-Path $PSScriptRoot 'TestHelpers.ps1')
 
 # Stands in for a package folder NVIDIA App stages under its post-processing directory:
 # setup.exe + setup.cfg + Display.Driver (the Test-DriverPackageRoot trio), with setup.exe's
@@ -372,25 +361,7 @@ Describe 'Merge-InfTemplateWithDonor' {
 }
 
 Describe 'Test-ProjectSigningCertificate' {
-    # Built in memory with CertificateRequest - nothing touches a certificate store.
-    function New-TestCert {
-        param([string]$Subject = 'CN=Chameleon Project - Test', [switch]$NoEku, [switch]$Ca, $Issuer)
-        $rsa = [System.Security.Cryptography.RSA]::Create(2048)
-        $req = New-Object System.Security.Cryptography.X509Certificates.CertificateRequest($Subject, $rsa,
-            [System.Security.Cryptography.HashAlgorithmName]::SHA256, [System.Security.Cryptography.RSASignaturePadding]::Pkcs1)
-        if (-not $NoEku) {
-            $oids = New-Object System.Security.Cryptography.OidCollection
-            [void]$oids.Add((New-Object System.Security.Cryptography.Oid '1.3.6.1.5.5.7.3.3'))
-            $req.CertificateExtensions.Add((New-Object System.Security.Cryptography.X509Certificates.X509EnhancedKeyUsageExtension($oids, $false)))
-        }
-        $req.CertificateExtensions.Add((New-Object System.Security.Cryptography.X509Certificates.X509BasicConstraintsExtension([bool]$Ca, $false, 0, $true)))
-        if ($Issuer) {
-            $serial = [byte[]](1, 2, 3, 4)
-            return $req.Create($Issuer, (Get-Date).AddDays(-1), (Get-Date).AddDays(1), $serial)
-        }
-        return $req.CreateSelfSigned((Get-Date).AddDays(-1), (Get-Date).AddDays(1))
-    }
-
+    # Certificates come from New-TestCert (TestHelpers.ps1): built in memory, no store touched.
     It 'accepts a self-signed code-signing non-CA certificate with a project subject' {
         Test-ProjectSigningCertificate -Certificate (New-TestCert) | Should BeNullOrEmpty
     }
@@ -406,6 +377,75 @@ Describe 'Test-ProjectSigningCertificate' {
     It 'rejects a certificate issued by someone else' {
         $ca = New-TestCert -Subject 'CN=Driver Patch Issuing CA' -Ca
         Test-ProjectSigningCertificate -Certificate (New-TestCert -Issuer $ca) | Should Match 'not self-signed'
+    }
+
+    # Superseded trust entries (1.3.0): what a newly trusted certificate replaces.
+    It 'selects older project certificates as superseded, and never the kept one or a foreign one' {
+        $new = New-TestCert -Subject 'CN=Chameleon Project - New'
+        $old1 = New-TestCert -Subject 'CN=Chameleon Project - Old one'
+        $old2 = New-TestCert -Subject 'CN=FrankenDriver'
+        $foreign = New-TestCert -Subject 'CN=Someone Else'
+        $ca = New-TestCert -Subject 'CN=Chameleon Corp Root CA' -Ca
+        $picked = @(Select-SupersededPatchCertificate -Certificate @($new, $old1, $foreign, $ca, $old2, $old1) -KeepThumbprint $new.Thumbprint)
+        $picked.Count | Should Be 2
+        (@($picked | ForEach-Object { $_.Thumbprint }) -contains $old1.Thumbprint) | Should Be $true
+        (@($picked | ForEach-Object { $_.Thumbprint }) -contains $old2.Thumbprint) | Should Be $true
+    }
+    It 'selects nothing when it is not told which certificate stays' {
+        $old = New-TestCert -Subject 'CN=Chameleon Project - Old one'
+        @(Select-SupersededPatchCertificate -Certificate @($old) -KeepThumbprint '').Count | Should Be 0
+        @(Select-SupersededPatchCertificate -Certificate @($old) -KeepThumbprint 'not-a-thumbprint').Count | Should Be 0
+        @(Select-SupersededPatchCertificate -Certificate @() -KeepThumbprint $old.Thumbprint).Count | Should Be 0
+    }
+    It 'writes removal phases for both trust stores, in both installer modes, as well-formed XML' {
+        $tp = 'AB' * 20
+        $lines = @(Get-NviCertRemovalPhases -Thumbprint @($tp.ToLowerInvariant()))
+        $doc = [xml]('<phases>' + ($lines -join "`n") + '</phases>')
+        $exes = @($doc.phases.exe)
+        $exes.Count | Should Be 4
+        @($exes | Where-Object { @($_.arg)[0].value -ne '-delstore' }).Count | Should Be 0
+        (@($exes | ForEach-Object { @($_.arg)[1].value } | Sort-Object -Unique) -join ',') | Should Be 'Root,TrustedPublisher'
+        @($exes | Where-Object { @($_.arg)[2].value -ne $tp }).Count | Should Be 0
+        (@($exes | ForEach-Object { $_.condition } | Sort-Object -Unique) -join ',') | Should Be '!RepairMode,RepairMode'
+        @($exes | ForEach-Object { $_.phase } | Sort-Object -Unique).Count | Should Be 4
+        { Get-NviCertRemovalPhases -Thumbprint @('Root') } | Should Throw
+    }
+}
+
+Describe 'Whitelist template families (1.3.0)' {
+    It 'returns a family written out in the entry, and the shared one for a key reference' {
+        $entries = @(
+            [PSCustomObject]@{ key = 'A'; template_section_family = [PSCustomObject]@{ _base = @('AddReg = x') } },
+            [PSCustomObject]@{ key = 'B'; template_section_family = 'A' },
+            [PSCustomObject]@{ key = 'C'; template_section_family = $null }
+        )
+        (Get-WhitelistTemplateFamily -Entry $entries[0] -InfEntries $entries)._base[0] | Should Be 'AddReg = x'
+        (Get-WhitelistTemplateFamily -Entry $entries[1] -InfEntries $entries)._base[0] | Should Be 'AddReg = x'
+        Get-WhitelistTemplateFamily -Entry $entries[2] -InfEntries $entries | Should BeNullOrEmpty
+    }
+    It 'throws on a reference that names no entry, or an entry that is itself a reference' {
+        $entries = @(
+            [PSCustomObject]@{ key = 'A'; template_section_family = [PSCustomObject]@{ _base = @('AddReg = x') } },
+            [PSCustomObject]@{ key = 'B'; template_section_family = 'A' },
+            [PSCustomObject]@{ key = 'C'; template_section_family = 'Missing' },
+            [PSCustomObject]@{ key = 'D'; template_section_family = 'B' }
+        )
+        { Get-WhitelistTemplateFamily -Entry $entries[2] -InfEntries $entries } | Should Throw 'exactly one'
+        { Get-WhitelistTemplateFamily -Entry $entries[3] -InfEntries $entries } | Should Throw 'exactly one'
+    }
+    It 'resolves every entry of the shipped whitelist.json to a family with a base section' {
+        $wl = Get-Content -LiteralPath (Join-Path $script:ScriptsDir 'whitelist.json') -Raw | ConvertFrom-Json
+        $count = 0; $bad = @()
+        foreach ($p in $wl.PSObject.Properties) {
+            $entries = @($p.Value)
+            foreach ($e in $entries) {
+                $count++
+                $f = Get-WhitelistTemplateFamily -Entry $e -InfEntries $entries
+                if (-not $f -or -not ($f.PSObject.Properties | Where-Object Name -eq '_base')) { $bad += $e.key }
+            }
+        }
+        $count | Should Be 61
+        ($bad -join ',') | Should Be ''
     }
 }
 

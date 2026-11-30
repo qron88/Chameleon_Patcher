@@ -65,12 +65,10 @@ param(
 
     [string[]]$KeepThumbprint = @(),
 
-    # Must cover every name this project has ever issued certificates under, or a renamed
-    # certificate becomes invisible to the very tool meant to clean it up, and quietly
-    # accumulates as an untracked trusted root. '*Chameleon*' is the current name,
-    # '*Driver Patch*' the previous one, '*FrankenDriver*' the hand-patched package this was
-    # reverse-engineered from. Add to this list rather than replacing it.
-    [string[]]$SubjectPattern = @('*Chameleon*', '*Driver Patch*', '*FrankenDriver*'),
+    # Defaults (below, once the library is loaded) to the one list of every name this project has
+    # issued certificates under: $script:DriverPatchSubjectPatterns in Lib\Certificates.ps1. It
+    # used to be written out here a second time, and the two had to be kept in step by hand.
+    [string[]]$SubjectPattern,
 
     [ValidateSet('CurrentUser', 'LocalMachine', 'Both')]
     [string]$Scope = 'Both',
@@ -83,6 +81,7 @@ $ErrorActionPreference = 'Stop'
 # Test-ProjectSigningCertificate: the same "is this one of ours" rule the pipeline's automatic
 # cleanup uses, so -AllPatchCerts never sweeps up a third-party CA that merely shares a name.
 . (Join-Path $PSScriptRoot 'PatchToolDiscovery.ps1')
+if (-not $SubjectPattern) { $SubjectPattern = $script:DriverPatchSubjectPatterns }
 
 $trustStores = @('Root', 'CA', 'TrustedPublisher')
 $locations = switch ($Scope) {

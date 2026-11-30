@@ -33,10 +33,10 @@
   while still touching only the two places that need to change, and the result is verified
   structurally afterwards.
 
-  Not yet verified: what actually happens when the box is left CHECKED through a full install
-  (i.e. that certutil fires cleanly under the installer's elevated context and the driver
-  package then installs without further prompts). Confirm that before relying on this for a
-  real install.
+  Left CHECKED through a full install, observed once (621.40, 2026-11-30, see the changelog for
+  1.3.0): certutil ran under the installer's elevated context, the embedded certificate ended up
+  in Root and TrustedPublisher, and the older project certificates listed in the .nvi were
+  removed. One install on one machine - not more than that.
 
 .PARAMETER PackageRoot
   Root of the unpacked driver package (contains setup.exe, setup.cfg).
@@ -75,12 +75,56 @@ param(
     # deliberate about it though: leaving it ticked adds a self-signed certificate to the
     # machine-wide Root store, which affects what ALL software on the box will accept, not just
     # this driver. Pass -Unchecked to restore the opt-in behaviour.
-    [switch]$Unchecked
+    [switch]$Unchecked,
+
+    # Leave the older project certificates in the machine's trust stores. By default the row also
+    # REMOVES them (certutil -delstore, after the new certificate is added): with one-time keys
+    # every package has its own certificate, and each install would otherwise leave one more
+    # self-signed root behind.
+    [switch]$KeepOlderTrustedCerts,
+
+    # The thumbprints the row removes. Left unset, they come from two places, both read now:
+    # THIS machine's LocalMachine\Root and TrustedPublisher, and the DriverPatchSigning*.cer files
+    # in -CertificatesDir. Every certificate that passes the project identity check is taken,
+    # except the one being embedded. The list is fixed here, at build time, and written into the
+    # .nvi as plain thumbprints.
+    [string[]]$SupersededThumbprint,
+
+    # The folder the pipeline writes every package's public certificate to. Its .cer files are
+    # the certificates of the packages this patcher built before - which is what lets a package
+    # installed on ANOTHER PC remove the certificates of its predecessors there; the build PC's
+    # trust stores say nothing about that machine. Defaults to "Certificates" next to "Scripts".
+    [string]$CertificatesDir,
+
+    # Also add a second row, "Chameleon cert. cleanup", that runs AFTER Display.Driver and takes
+    # this package's own certificate out of Root and TrustedPublisher again. Off by default. The
+    # certificate is needed while Plug and Play imports the package; a staged package was measured
+    # to keep working without it (device reinstall from the driver store and a reboot, 1.3.0), but
+    # not across a Windows feature update, and installing the package again needs trust again.
+    [switch]$RemoveAfterInstall
 )
 
 $ErrorActionPreference = 'Stop'
 
 . (Join-Path $PSScriptRoot "PatchToolDiscovery.ps1")
+
+function Add-NviPhaseLines {
+    # Appends <exe> phases to an .nvi manifest as the LAST phases, written back through the
+    # reader's state (BOM, newlines), and checks the result is still XML. Used for both
+    # components this script writes.
+    param([Parameter(Mandatory = $true)][string]$NviPath, [string[]]$PhaseLines = @())
+    $state = Get-InfTextFile -Path $NviPath
+    $nl = if ($state.Text -match "`r`n") { "`r`n" } else { "`n" }
+    $phaseText = ($PhaseLines -join $nl) + $nl
+    $closeRx = [regex]'([ \t]*)</phases>'
+    if (-not $closeRx.IsMatch($state.Text)) { throw "$(Split-Path $NviPath -Leaf) has no </phases> element to add phases to." }
+    # A MatchEvaluator, not a replacement string: the phase text contains "${{...}}", which a
+    # replacement string would read as a group reference.
+    $text = $closeRx.Replace($state.Text, [System.Text.RegularExpressions.MatchEvaluator]{ param($m) $phaseText + $m.Value }, 1)
+    Write-InfText -Path $NviPath -Text $text -State $state
+    try { [void][xml]((Get-InfTextFile -Path $NviPath).Text) }
+    catch { throw "$(Split-Path $NviPath -Leaf) is no longer valid XML after adding phases. Error: $_" }
+}
 
 $setupCfgPath = Join-Path $PackageRoot "setup.cfg"
 if (-not (Test-Path -LiteralPath $setupCfgPath)) { throw "setup.cfg not found under $PackageRoot" }
@@ -89,8 +133,8 @@ if (-not (Test-Path -LiteralPath $CerPath)) { throw "Certificate not found: $Cer
 # This option ends with the certificate in LocalMachine\Root and TrustedPublisher, which decides
 # what ALL software on the machine accepts afterwards, not just this driver. If the .cer handed in
 # here is not the certificate nv_disp*.cat is signed with, the run trusts a certificate that has no
-# connection to the driver being installed - and Test Signing accepts the result either way, so
-# nothing downstream ever complains. The package itself already states who signed it, so read that
+# connection to the driver being installed - and the install then fails on the catalog for no
+# visible reason, with a stray root left behind. The package itself already states who signed it, so read that
 # and refuse on a mismatch instead of trusting whatever .cer happened to be on the command line.
 $displayDriver = Join-Path $PackageRoot "Display.Driver"
 $catalogs = @(Get-ChildItem -LiteralPath $displayDriver -Filter "nv_disp*.cat" -File -ErrorAction SilentlyContinue)
@@ -122,7 +166,7 @@ The certificate to embed is not the certificate that signed this package.
   certificate to embed : $(Split-Path $CerPath -Leaf) = $actual
   signed the catalogs  : $expected
 
-Embedding it would add a certificate to the machine's Root and TrustedPublisher stores that has nothing to do with the driver being installed, and Test Signing would let the pair load anyway. Use the .cer matching $expected, or pass -ExpectThumbprint $actual to say the catalogs were re-signed deliberately.
+Embedding it would add a certificate to the machine's Root and TrustedPublisher stores that has nothing to do with the driver being installed, while the catalog stays untrusted. Use the .cer matching $expected, or pass -ExpectThumbprint $actual to say the catalogs were re-signed deliberately.
 "@
     }
     Write-Host "  Certificate matches the package catalog signature ($actual)." -ForegroundColor DarkGreen
@@ -175,6 +219,26 @@ if (-not (Test-Path -LiteralPath $templatePath)) { throw "Template not found: $t
 # never executes. Defined only in the else-branch, it was $null on that path and the check
 # always threw, and the rollback then deleted the folder the script had just restored.
 $disposition = if ($Unchecked) { 'optional' } else { 'default' }
+
+# --- Which older certificates the row removes ---------------------------------------------------
+# Decided here, before anything is written. Nothing is removed unless the certificate being
+# embedded is readable: without knowing what stays, nothing may go.
+$removeThumbprints = @()
+$embeddedThumbprint = Get-CerThumbprint -Path $CerPath
+if (-not $KeepOlderTrustedCerts -and $embeddedThumbprint) {
+    if ($PSBoundParameters.ContainsKey('SupersededThumbprint')) {
+        $removeThumbprints = @($SupersededThumbprint | ForEach-Object { ([string]$_ -replace '[^0-9A-Fa-f]', '').ToUpperInvariant() } |
+            Where-Object { $_ -and $_ -ne $embeddedThumbprint } | Select-Object -Unique)
+    }
+    else {
+        # $PSScriptRoot is resolved here, not in the param() default (empty there under -File).
+        if (-not $CertificatesDir) { $CertificatesDir = Join-Path (Split-Path $PSScriptRoot -Parent) "Certificates" }
+        $candidates = @(Get-TrustedPatchStoreCertificates | ForEach-Object { $_.Certificate }) +
+                      @(Get-PatchCertificatesFromFolder -CertificatesDir $CertificatesDir)
+        $removeThumbprints = @(Select-SupersededPatchCertificate -KeepThumbprint $embeddedThumbprint -Certificate $candidates |
+            ForEach-Object { $_.Thumbprint })
+    }
+}
 
 if ($cfgPresent) {
     Write-Host "  setup.cfg already declares the component - only the files need restoring." -ForegroundColor DarkGray
@@ -265,6 +329,26 @@ try {
         Write-InfText -Path $nviDest -Text $nviText -State $nviState
     }
 
+    # Older project certificates the row takes out again, after it has added this one. Appended
+    # as the LAST phases, so the new certificate is trusted before an old one goes.
+    if ($removeThumbprints.Count) {
+        Add-NviPhaseLines -NviPath $nviDest -PhaseLines @(Get-NviCertRemovalPhases -Thumbprint $removeThumbprints)
+        $nviState = Get-InfTextFile -Path $nviDest
+        $nviText = $nviState.Text
+        $note = @{
+            '0x0409' = " It also removes $($removeThumbprints.Count) older certificate(s) of this project from those stores."
+            '0x0415' = " Usuwa tez starsze certyfikaty tego projektu z tych magazynow (sztuk: $($removeThumbprints.Count))."
+        }
+        foreach ($locale in $note.Keys) {
+            $textRx = [regex]('(?s)(<localized locale="' + $locale + '">.*?<string name="InstallOnlyText" value="[^"]*)(")')
+            $add = $note[$locale]
+            $nviText = $textRx.Replace($nviText, [System.Text.RegularExpressions.MatchEvaluator]{ param($m) $m.Groups[1].Value + $add + $m.Groups[2].Value }, 1)
+        }
+        Write-InfText -Path $nviDest -Text $nviText -State $nviState
+        try { [void][xml]((Get-InfTextFile -Path $nviDest).Text) }
+        catch { throw "GpuUnlockCert.nvi is no longer valid XML after adding the certificate-removal phases. Error: $_" }
+    }
+
     if (-not $cfgPresent) {
         Write-InfText -Path $setupCfgPath -Text $cfg -State $cfgState
         $wroteCfg = $true
@@ -317,11 +401,92 @@ catch {
     throw
 }
 
+# --- 5. Optional: remove this package's own certificate again after the driver is installed -----
+# A second component, declared the same way as the first and ordered the other way round: it
+# depends on Display.Driver with type="after", so its certutil -delstore phases run once the
+# driver package has been imported and installed. Same commit order (files, then setup.cfg) and
+# the same kind of rollback as above; the first component is already complete and verified, so a
+# failure here undoes only this part and then fails the step.
+$cleanupAdded = $false
+if ($RemoveAfterInstall) {
+    if (-not $embeddedThumbprint) {
+        throw "-RemoveAfterInstall needs a readable certificate in -CerPath: the cleanup row removes that certificate by thumbprint."
+    }
+    $cleanupDir = Join-Path $PackageRoot "GpuUnlockCertCleanup"
+    $cleanupTemplate = Join-Path $PSScriptRoot "templates\GpuUnlockCertCleanup.nvi.template"
+    if (-not (Test-Path -LiteralPath $cleanupTemplate)) { throw "Template not found: $cleanupTemplate" }
+
+    $cfgState2 = Get-InfTextFile -Path $setupCfgPath
+    $cfg2 = $cfgState2.Text
+    $cfg2Bytes = [System.IO.File]::ReadAllBytes($setupCfgPath)
+    $cleanupDeclared = $cfg2 -match 'name\s*=\s*"GpuUnlockCertCleanup"'
+    $createdCleanupDir = $false
+    $wroteCfg2 = $false
+    try {
+        if (-not (Test-Path -LiteralPath $cleanupDir)) {
+            New-Item -ItemType Directory -Path $cleanupDir | Out-Null
+            $createdCleanupDir = $true
+        }
+        $cleanupNvi = Join-Path $cleanupDir "GpuUnlockCertCleanup.nvi"
+        Copy-Item -LiteralPath $cleanupTemplate -Destination $cleanupNvi -Force
+        Add-NviPhaseLines -NviPath $cleanupNvi -PhaseLines @(Get-NviCertRemovalPhases -Thumbprint @($embeddedThumbprint) -PhasePrefix 'RemoveGpuUnlockCertAfterInstall')
+        if ($Unchecked) {
+            $cnState = Get-InfTextFile -Path $cleanupNvi
+            Write-InfText -Path $cleanupNvi -State $cnState -Text ([regex]::Replace($cnState.Text, '(<nvi\b[^>]*?)disposition="default"', '$1disposition="optional"', 1))
+        }
+
+        if (-not $cleanupDeclared) {
+            $installRx2 = [regex]'(<install\s*>)(\s*)'
+            $m2 = $installRx2.Match($cfg2)
+            if (-not $m2.Success) { throw "Could not find an <install> element in setup.cfg for the cleanup component." }
+            $cleanupXml = '<sub-package disposition="' + $disposition + '" hidden="false" name="GpuUnlockCertCleanup"><properties/><options/><constraints/>' +
+                          '<dependencies><package package="Display.Driver" type="after"/></dependencies></sub-package>'
+            $cfg2 = $installRx2.Replace($cfg2, ('$1' + $m2.Groups[2].Value + $cleanupXml + '$2'), 1)
+            Write-InfText -Path $setupCfgPath -Text $cfg2 -State $cfgState2
+            $wroteCfg2 = $true
+        }
+
+        try { $xml2 = [xml]((Get-InfTextFile -Path $setupCfgPath).Text) }
+        catch { throw "setup.cfg is no longer valid XML after adding the cleanup component. Error: $_" }
+        $dep2 = $xml2.SelectSingleNode("//sub-package[@name='GpuUnlockCertCleanup']/dependencies/package[@package='Display.Driver']")
+        if (-not $dep2 -or $dep2.type -ne 'after') {
+            throw "setup.cfg declares no GpuUnlockCertCleanup sub-package that runs after Display.Driver - the certificate could be removed before the driver is installed."
+        }
+        if (-not $xml2.SelectSingleNode("//sub-package[@name='Display.Driver']/dependencies/package[@package='GpuUnlockCert']")) {
+            throw "Adding the cleanup component damaged the GpuUnlockCert dependency of Display.Driver."
+        }
+        $cleanupAdded = $true
+    }
+    catch {
+        Write-Warning "Adding the cleanup component failed - undoing that part."
+        if ($wroteCfg2) {
+            try { [System.IO.File]::WriteAllBytes($setupCfgPath, $cfg2Bytes) } catch { Write-Warning "  COULD NOT restore setup.cfg - re-copy it from the source package." }
+        }
+        if ($createdCleanupDir) {
+            try { Remove-Item -LiteralPath $cleanupDir -Recurse -Force -ErrorAction Stop } catch { Write-Warning "  COULD NOT remove $cleanupDir - delete it by hand before retrying." }
+        }
+        throw
+    }
+}
+
 $state = if ($Unchecked) { "UNCHECKED (opt-in)" } else { "CHECKED (the user can still untick it)" }
 Write-Host "Done. setup.cfg now offers 'Chameleon GPU cert.' under Custom Installation" -ForegroundColor Green
 Write-Host "Options, defaulting to $state." -ForegroundColor Green
 if (-not $Unchecked) {
     Write-Host "Leaving it ticked adds a self-signed certificate to the machine-wide Root and TrustedPublisher stores," -ForegroundColor Yellow
     Write-Host "which affects what all software on the box accepts, not just this driver." -ForegroundColor Yellow
+}
+if ($removeThumbprints.Count) {
+    Write-Host "Left ticked, the row also REMOVES these older project certificates from Root and TrustedPublisher:" -ForegroundColor Yellow
+    foreach ($tp in $removeThumbprints) { Write-Host "  $tp" -ForegroundColor Yellow }
+    Write-Host "(trusted on this PC now, or the certificate of an earlier package in the Certificates folder; a package signed with one of them can then no longer be installed. -KeepOlderTrustedCerts turns this off.)" -ForegroundColor DarkGray
+}
+elseif (-not $KeepOlderTrustedCerts) {
+    Write-Host "No older project certificate is trusted on this PC or recorded in the Certificates folder, so the row removes none." -ForegroundColor DarkGray
+}
+if ($cleanupAdded) {
+    Write-Host "Added a second row, 'Chameleon cert. cleanup': after the driver is installed it removes" -ForegroundColor Yellow
+    Write-Host "certificate $embeddedThumbprint from Root and TrustedPublisher again." -ForegroundColor Yellow
+    Write-Host "(installing this package again then needs the certificate row again; not verified across a Windows feature update)" -ForegroundColor DarkGray
 }
 Write-Host "Verified structurally: the sub-package is declared and Display.Driver depends on it." -ForegroundColor DarkGray

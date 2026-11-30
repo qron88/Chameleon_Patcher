@@ -27,14 +27,16 @@
        signtool will happily sign it, so without this a package whose patch step silently found
        nothing to do comes out looking finished and simply has no unlock. Skip with
        -SkipPatchVerification.
-    6. Works out which certificate to sign with. If the private key is already in
-       Cert:\CurrentUser\My - which is where New-SelfSignedCertificate puts it, so this is the
-       normal case on the machine that made the cert - signing is PASSWORDLESS and nothing is
-       prompted. Otherwise it falls back to a .pfx + password, or generates a fresh cert
-       (New-DriverSigningCert.ps1) in the "Certificates" folder next to "Scripts".
-    7. Runs Sign-DriverPackage.ps1 to rebuild nv_disp.cat and Authenticode-sign it. Timestamping
-       is best-effort: if the timestamp server is unreachable the catalog is still signed, with a
-       warning, instead of failing the run.
+    6. Rebuilds nv_disp.cat (Sign-DriverPackage.ps1 -CatalogOnly). This is the long step and it
+       needs no key, so it runs before any certificate exists.
+    7. Mints the certificate (New-DriverSigningCert.ps1) and signs the catalog with it
+       (Sign-DriverPackage.ps1 -SignOnly). By default it is a ONE-TIME certificate: made for this
+       run, its public .cer written to the "Certificates" folder next to "Scripts", and its
+       private key deleted as soon as signtool has finished - the key exists for seconds. No
+       password is involved. With -KeepSigningKey (or a key named by -CertThumbprint / -PfxPath)
+       the run instead reuses a key that stays in Cert:\CurrentUser\My, as every version up to
+       1.2.1 did. Timestamping is best-effort: if the timestamp server is unreachable the catalog
+       is still signed, with a warning, instead of failing the run.
     8. Runs Add-SetupCertOption.ps1, which adds a "Chameleon GPU cert." component
        to the Custom Installation Options screen - defaults to CHECKED, and only trusts the
        certificate (via certutil, wired to run before Display.Driver) if the person running the
@@ -44,9 +46,18 @@
   The result is always a plain folder (install via pnputil or by running its setup.exe) - this
   does not repack into a single .exe.
 
-  What this still does NOT do: touch any Windows trust store directly, or enable Test Signing
-  mode. Those only happen if the person running setup.exe opts in on the installer checkbox from
-  step 8, or via Approve-DriverPatchCert.ps1 run separately.
+  What this still does NOT do: touch any Windows trust store directly. That only happens if the
+  person running setup.exe opts in on the installer checkbox from step 8, or via
+  Approve-DriverPatchCert.ps1 run separately. Test Signing mode is not needed and is never
+  changed: the driver binaries keep NVIDIA's own signatures, only the catalog is re-signed.
+
+.PARAMETER KeepSigningKey
+  Keep one signing key in Cert:\CurrentUser\My and reuse it on every run, instead of minting a
+  one-time certificate and deleting its key after signing. That is how every version up to 1.2.1
+  worked: trust is granted once and later driver releases install without a new trust step. The
+  price is a key that stays usable by anything running as this user for as long as its
+  certificate sits in LocalMachine\Root. Naming a key with -CertThumbprint or -PfxPath implies
+  this switch.
 
 .PARAMETER PruneForeignOemInfs
   Delete the OEM display INFs that cannot match this machine before doing anything else. A stock
@@ -107,19 +118,31 @@
   source. Must not already exist (re-run against a fresh path rather than overwriting a prior
   attempt).
 
+.PARAMETER KeepOlderTrustedCerts
+  The installer's certificate row normally also removes the older project certificates that are
+  trusted on this PC when the package is built, so each install replaces the previous
+  certificate instead of adding one more root. This switch leaves them in place.
+
+.PARAMETER RemoveCertAfterInstall
+  Add a second installer row, "Chameleon cert. cleanup", that runs after the graphics driver and
+  removes this run's certificate from Root and TrustedPublisher again, so the machine is left
+  with no project root at all. Off by default: a staged package was measured to keep working
+  without its certificate through a device reinstall and a reboot, but not across a Windows
+  feature update, and installing the package again needs the certificate row again. Ignored
+  with -SkipSetupCertOption.
+
 .PARAMETER CertThumbprint
-  Sign with this certificate from Cert:\CurrentUser\My. Passwordless, and the preferred way to
-  reuse an already-trusted certificate across driver releases. If omitted, the pipeline still
-  tries to find the key in the store on its own (via the public .cer next to the .pfx), so you
-  normally don't need to pass anything at all.
+  Sign with this certificate from Cert:\CurrentUser\My. Passwordless, and the way to reuse an
+  already-trusted certificate across driver releases. The key is kept (see -KeepSigningKey).
+  With -KeepSigningKey alone the pipeline finds the key in the store on its own.
 
 .PARAMETER PfxPath
   Fallback for a machine that has the .pfx but not its key in the certificate store. Reuse an
   existing signing certificate instead of generating a new one - e.g. one you already trusted on
-  this machine, so this run's signature validates without repeating the trust step. If omitted,
-  reuses "..\Certificates\DriverPatchSigning.pfx" (relative to this script) if present, else
-  generates a new cert there (creating the Certificates folder if it doesn't exist yet).
-  Importing the .pfx into Cert:\CurrentUser\My once removes the password from all future runs.
+  this machine, so this run's signature validates without repeating the trust step. With
+  -KeepSigningKey and no key in the store, "..\Certificates\DriverPatchSigning.pfx" (relative to
+  this script) is reused if present. Importing the .pfx into Cert:\CurrentUser\My once removes
+  the password from all future runs. The imported key is kept (see -KeepSigningKey).
 
 .PARAMETER SkipPatchVerification
   Skip the pre-signing check that the patches actually applied. Only do this if you know why you
@@ -212,7 +235,22 @@ param(
     [switch]$SkipTimestamp,
 
     [switch]$NonInteractive,
-    # Don't remove old driver-patch signing certificates from Cert:\CurrentUser\My at the end
+
+    # Keep one signing key in Cert:\CurrentUser\My across runs (the behaviour up to 1.2.1) instead
+    # of minting a one-time certificate whose key is deleted after signing. Implied by
+    # -CertThumbprint and -PfxPath. The rule lives in Get-SigningKeyMode.
+    [switch]$KeepSigningKey,
+
+    # Passed on to Add-SetupCertOption.ps1: the installer's certificate row then only adds this
+    # run's certificate and does not remove the older project certificates trusted on this PC.
+    [switch]$KeepOlderTrustedCerts,
+
+    # Passed on to Add-SetupCertOption.ps1 as -RemoveAfterInstall: the installer gets a second
+    # row that removes this run's certificate from Root and TrustedPublisher again once the driver
+    # is installed. Off by default - see that script for what was and was not measured.
+    [switch]$RemoveCertAfterInstall,
+
+    # Only with a kept key (-KeepSigningKey, -CertThumbprint, -PfxPath): don't remove old driver-patch signing certificates from Cert:\CurrentUser\My at the end
     # of the run. By default the pipeline prunes the pile of self-signed signing keys left by
     # repeated runs, keeping only the certificate this run signed with.
     [switch]$KeepAllOldCerts,
@@ -463,7 +501,7 @@ $detail
 "Build for this PC only" (-PruneForeignOemInfs) throws away every display INF that cannot match
 this machine. None of the $($support.Report.EntryCount) whitelist entries can match it either, so what would come out is
 NVIDIA's own driver for a GPU it already supports, re-signed with a certificate Windows does not
-trust until you either tick the installer's cert box or turn on Test Signing mode. That is all
+trust until you tick the installer's cert box or run Approve-DriverPatchCert.ps1. That is all
 cost and no unlock, so the run stops here instead of spending an hour proving it.
 
 What you probably want instead:
@@ -530,16 +568,34 @@ $defaultPfx = Join-Path $certificatesDir "DriverPatchSigning.pfx"
 # explicit .pfx, then DriverPatchSigning_<thumbprint>.cer newest first, then the legacy name.
 $cerCandidates = Get-SigningCerCandidates -CertificatesDir $certificatesDir -PfxPath $PfxPath
 
-# When no .cer leads to a key - most often because the Certificates folder was deleted or emptied
-# - the store is searched by subject before anything new is minted. Without that, the run would
-# mint a fresh certificate and the old-key cleanup would then delete the existing one, and its key
-# is non-exportable, so it would be gone for good. An explicit -PfxPath turns the search off: the
-# caller has said which certificate to use.
-$signingCert = Resolve-SigningCertificate -Thumbprint $CertThumbprint -CerPathCandidates $cerCandidates -SearchStore:(-not $PfxPath)
+# One-time key (the default since 1.3.0) or a kept one. A one-time run looks for no existing key at
+# all: it mints its own certificate at the signing step and deletes the key right after signing, so
+# the certificate that gets trusted can never sign anything else. Up to 1.2.1 one key stayed in
+# Cert:\CurrentUser\My for good, usable by anything running as this user for as long as its
+# certificate sat in LocalMachine\Root.
+$oneTimeKey = ((Get-SigningKeyMode -KeepSigningKey:$KeepSigningKey -CertThumbprint $CertThumbprint -PfxPath $PfxPath) -eq 'OneTime')
+# Thumbprint of a one-time certificate whose key is still in the store. Set when it is minted,
+# cleared when the key is deleted; the finally block at the end deletes it if the run dies between.
+$oneTimeKeyPending = $null
+
+# With a kept key: when no .cer leads to a key - most often because the Certificates folder was
+# deleted or emptied - the store is searched by subject before anything new is minted. Without
+# that, the run would mint a fresh certificate and the old-key cleanup would then delete the
+# existing one, and its key is non-exportable, so it would be gone for good. An explicit -PfxPath
+# turns the search off: the caller has said which certificate to use.
+$signingCert = $null
+if (-not $oneTimeKey) {
+    $signingCert = Resolve-SigningCertificate -Thumbprint $CertThumbprint -CerPathCandidates $cerCandidates -SearchStore:(-not $PfxPath)
+}
 $generateNewCert = $false
 $importedFromPfx = $false
 
-if ($signingCert) {
+if ($oneTimeKey) {
+    $generateNewCert = $true
+    Write-Host "  cert:     one-time - minted for this run, its private key is deleted right after signing" -ForegroundColor Green
+    Write-Host "            (-KeepSigningKey reuses one key across runs instead)" -ForegroundColor DarkGray
+}
+elseif ($signingCert) {
     Write-Host "  cert:     $($signingCert.Thumbprint) (from certificate store - no password needed)" -ForegroundColor Green
 }
 else {
@@ -577,15 +633,14 @@ Fix it once and every future run becomes passwordless:
 }
 Write-Host ""
 
-# Said BEFORE the long part, not after it: a build can take an hour, and on a machine with Secure
-# Boot on (or Test Signing off) the result will not load until that is changed. Not a stop - a
-# package is often built on one machine for another - and read from the registry, so it needs no
-# elevation and does not depend on the display language.
+# Boot state, read from the registry (no elevation, no dependence on the display language). Up to
+# 1.2.1 this warned that the result "cannot load" with Secure Boot on or Test Signing off. That was
+# wrong - see Get-BootSigningAdvice - and the only thing left worth saying is that Test Signing,
+# if it is on, is not needed for this package.
 try {
     $bootAdvice = @(Get-BootSigningAdvice -State (Get-BootSigningState))
     if ($bootAdvice.Count) {
         foreach ($w in $bootAdvice) { Write-Warning $w }
-        Write-Host "  (This only matters on the PC the patched driver is installed on. The build continues.)" -ForegroundColor DarkGray
         Write-Host ""
     }
 } catch { }
@@ -685,7 +740,17 @@ try {
             -PrunedInf $prunedWhitelistInfs
     }
 
-    Step-Banner "Signing certificate"
+    # The catalog is rebuilt BEFORE any certificate exists. Inf2Cat is the long part of a run -
+    # minutes for a pruned build, about an hour for a universal one - and it needs no key. In the
+    # first cut of 1.3.0 the one-time certificate was minted before it, so its key sat in
+    # Cert:\CurrentUser\My, usable by anything running as this user, for that whole time. Now the
+    # key exists only between the minting below and the end of signtool: seconds.
+    Step-Banner "Rebuilding catalog"
+    & (Join-Path $PSScriptRoot "Sign-DriverPackage.ps1") `
+        -DisplayDriverPath (Join-Path $workPath "Display.Driver") `
+        -Inf2CatPath $tools.Inf2Cat -SignToolPath $tools.SignTool -CatalogOnly
+
+    Step-Banner "Signing certificate + signing catalog"
     if ($signingCert) {
         Write-Host "  Reusing the certificate already in this machine's store - no password needed."
         Write-Host "    Subject:    $($signingCert.Subject)"
@@ -702,24 +767,30 @@ try {
         }
     }
     elseif ($generateNewCert) {
-        Write-Host "  No certificate found - generating a new one in $certificatesDir"
+        if ($oneTimeKey) { Write-Host "  Minting a one-time certificate for this run (public .cer in $certificatesDir)" }
+        else { Write-Host "  No certificate found - generating a new one in $certificatesDir" }
         if (-not (Test-Path -LiteralPath $certificatesDir)) {
             New-Item -ItemType Directory -Path $certificatesDir -Force | Out-Null
         }
-        # No password: the key is created non-exportable and stays in Cert:\CurrentUser\My, so there
-        # is no .pfx to protect. Signing then reads the key from the store, on this run and every
-        # later one.
-        $newThumb = & (Join-Path $PSScriptRoot "New-DriverSigningCert.ps1") -OutputDir $certificatesDir
+        # No password either way: the key is created non-exportable in Cert:\CurrentUser\My and
+        # signing reads it from there, so there is no .pfx to protect. A kept key stays for later
+        # runs; a one-time key is deleted below, as soon as the catalog is signed. A one-time
+        # certificate gets a time-stamped subject so the trust entries it leaves behind can be told
+        # apart (Get-OneTimeSigningSubject).
+        $newCertArgs = @{ OutputDir = $certificatesDir }
+        if ($oneTimeKey) { $newCertArgs['Subject'] = Get-OneTimeSigningSubject }
+        $newThumb = & (Join-Path $PSScriptRoot "New-DriverSigningCert.ps1") @newCertArgs
         $newThumb = ([string](@($newThumb) | Select-Object -Last 1)).Trim()
         if (-not $newThumb) { throw "New-DriverSigningCert.ps1 did not return a thumbprint - cannot continue." }
+        if ($oneTimeKey) { $oneTimeKeyPending = $newThumb; $oneTimeKeyMintedAt = Get-Date }
         $signingCert = Resolve-SigningCertificate -Thumbprint $newThumb
         Write-Host ""
-        Write-Host "  NOTE: this new certificate is not trusted yet, so the driver will not load until" -ForegroundColor Yellow
-        Write-Host "  you run Approve-DriverPatchCert.ps1 (elevated) and enable Test Signing mode." -ForegroundColor Yellow
+        Write-Host "  NOTE: this new certificate is not trusted yet. The package installs once the installer's" -ForegroundColor Yellow
+        Write-Host "  'Chameleon GPU cert.' box is left ticked, or after Approve-DriverPatchCert.ps1 (elevated)." -ForegroundColor Yellow
     }
 
-    Step-Banner "Rebuilding + signing catalog"
     # Always from the store: a .pfx was imported during preflight, so no password travels any further.
+    # -SignOnly: the catalog was built above; nothing between the minting and this call takes time.
     $signArgs = @{
         DisplayDriverPath = (Join-Path $workPath "Display.Driver")
         Inf2CatPath       = $tools.Inf2Cat
@@ -727,8 +798,21 @@ try {
         SkipTimestamp     = $SkipTimestamp
         NonInteractive    = $NonInteractive
         CertThumbprint    = $signingCert.Thumbprint
+        SignOnly          = $true
     }
     & (Join-Path $PSScriptRoot "Sign-DriverPackage.ps1") @signArgs
+
+    # One-time key: gone the moment the catalog is signed, before anything else can go wrong.
+    # $signingCert stays usable below - exporting the public half needs no key.
+    if ($oneTimeKeyPending) {
+        if (Remove-SigningKey -Thumbprint $oneTimeKeyPending) {
+            # Said with the number, so a log shows how long the key was usable.
+            $keyLife = [int][Math]::Ceiling(((Get-Date) - $oneTimeKeyMintedAt).TotalSeconds)
+            Write-Host "  One-time signing key deleted from Cert:\CurrentUser\My after $keyLife s - nothing else can be signed as $oneTimeKeyPending." -ForegroundColor Green
+            $oneTimeKeyPending = $null
+        }
+        # Not deleted: left set, so the finally block tries once more and then says so.
+    }
 
     # Prune the pile of old driver-patch signing certificates from Cert:\CurrentUser\My, so repeated
     # runs don't leave a growing stack of self-signed signing keys. The certificate this run signed
@@ -740,7 +824,19 @@ try {
     # And it is skipped on a run that had to mint a new certificate: the store search above found no
     # usable one, and deleting keys in the same run that replaced them leaves no way back if that was
     # a mistake. The next run, signing with the new certificate, prunes as usual.
-    if ($signingCert -and -not $KeepAllOldCerts) {
+    if ($oneTimeKey) {
+        # A one-time run has no key of its own to protect and deletes nobody else's: an older kept
+        # key may be the one a still-installed package is trusted through, it is non-exportable,
+        # and whether to give it up is not this run's decision. It is only pointed out.
+        $keptKeys = @(Get-ChildItem Cert:\CurrentUser\My -ErrorAction SilentlyContinue |
+            Where-Object { $_.HasPrivateKey -and (Test-DriverPatchSubject $_.Subject) })
+        if ($keptKeys.Count) {
+            Write-Host ("  Note: " + $keptKeys.Count + " project signing key(s) from earlier runs are still in Cert:\CurrentUser\My:") -ForegroundColor Yellow
+            foreach ($k in $keptKeys) { Write-Host ("    " + $k.Thumbprint + "  expires " + $k.NotAfter) -ForegroundColor Yellow }
+            Write-Host "  This run did not use or remove them. Remove-DriverPatchCert.ps1 inventories them." -ForegroundColor Yellow
+        }
+    }
+    elseif ($signingCert -and -not $KeepAllOldCerts) {
         if ($generateNewCert) {
             Write-Host "  Old signing keys in Cert:\CurrentUser\My left in place on this run, because it minted a new certificate." -ForegroundColor DarkGray
         }
@@ -760,7 +856,7 @@ try {
         $tempCerPath = Join-Path ([System.IO.Path]::GetTempPath()) "GpuUnlockCert_$([guid]::NewGuid()).cer"
         [System.IO.File]::WriteAllBytes($tempCerPath, $signingCert.Export([System.Security.Cryptography.X509Certificates.X509ContentType]::Cert))
         try {
-            & (Join-Path $PSScriptRoot "Add-SetupCertOption.ps1") -PackageRoot $workPath -CerPath $tempCerPath
+            & (Join-Path $PSScriptRoot "Add-SetupCertOption.ps1") -PackageRoot $workPath -CerPath $tempCerPath -CertificatesDir $certificatesDir -KeepOlderTrustedCerts:$KeepOlderTrustedCerts -RemoveAfterInstall:$RemoveCertAfterInstall
         }
         finally {
             Remove-Item -LiteralPath $tempCerPath -ErrorAction SilentlyContinue
@@ -775,6 +871,18 @@ catch {
         Write-Warning "The run did not finish. Its unfinished work is in $workPath - kept for inspection, NOT an installable package, and removed automatically by the next run. $OutputPath was not created."
     }
     throw
+}
+finally {
+    # A one-time key must not outlive its run, whether the run signed or died after minting.
+    if ($oneTimeKeyPending) {
+        if (Remove-SigningKey -Thumbprint $oneTimeKeyPending) {
+            Write-Host "  One-time signing key $oneTimeKeyPending deleted from Cert:\CurrentUser\My." -ForegroundColor DarkGray
+        }
+        else {
+            Write-Warning "The one-time signing key $oneTimeKeyPending could NOT be deleted and is still in Cert:\CurrentUser\My. Delete it yourself: Remove-Item Cert:\CurrentUser\My\$oneTimeKeyPending -DeleteKey"
+        }
+        $oneTimeKeyPending = $null
+    }
 }
 
 Write-Host "`n=== Done ===" -ForegroundColor Green
@@ -794,3 +902,9 @@ else {
     Write-Host "  .\Approve-DriverPatchCert.ps1"
 }
 Write-Host "Then install via pnputil, or run $OutputPath\setup.exe."
+if ($oneTimeKey) {
+    Write-Host ""
+    Write-Host "Signed with a one-time certificate ($($signingCert.Thumbprint)); its private key no longer exists." -ForegroundColor DarkGray
+    Write-Host "Each one-time package brings its own certificate. Trusting it (installer box or" -ForegroundColor DarkGray
+    Write-Host "Approve-DriverPatchCert.ps1) replaces the older project certificates on this PC." -ForegroundColor DarkGray
+}

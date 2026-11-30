@@ -58,10 +58,9 @@ namespace ChameleonPatcherGui
             btnBrowseFolder.Click += (s, e) => BrowseFolder(txtDriverPath);
             grpDriver.Controls.AddRange(new Control[] { lblDriverHint, txtDriverPath, btnBrowseExe, btnBrowseFolder });
 
-            // The .pfx fields are hidden unless asked for. The normal case needs neither: the
-            // pipeline signs with the key already in Cert:\CurrentUser\My, finds it there even if
-            // the Certificates folder is gone, and mints one on a PC that has none - all with no
-            // password. A .pfx only matters for signing with an EXISTING certificate exported from
+            // The .pfx fields are hidden unless asked for. The normal case needs neither: since
+            // 1.3.0 the pipeline mints a one-time certificate for each run and deletes its key
+            // after signing - no password, nothing to find or keep. A .pfx only matters for signing with an EXISTING certificate exported from
             // another PC (e.g. one the target machines already trust) instead of the one here or a
             // new one. The label says that rather than "for a PC without the key": a PC without a
             // key needs nothing ticked, since the pipeline mints a certificate for it.

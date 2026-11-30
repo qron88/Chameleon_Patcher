@@ -10,6 +10,196 @@ be in the README are under [Reference notes](#reference-notes) at the end of thi
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-11-30
+
+Two things the project believed about its own trust model turned out to be wrong or wider than
+needed, both found by measuring the machine 1.2.1 was built and installed on.
+
+This release was developed and tested under the label `1.2.2_beta`; builds, logs and packages
+from that day carry that name. It is numbered 1.3.0 because it adds features and changes what a
+run does by default (a one-time key, older certificates replaced), which is a minor bump under
+this project's scheme, not a patch.
+
+### Changed
+- **The signing key is one-time by default.** Up to 1.2.1 one non-exportable key stayed in
+  `Cert:\CurrentUser\My` and signed every release, so for as long as its certificate sat in
+  `LocalMachine\Root` anything running as the user could ask that key to sign code the machine
+  would accept. A run now mints its own certificate (`Get-OneTimeSigningSubject`: the project name
+  plus the minting time, so the trust entries of different packages can be told apart), signs the
+  catalog, and deletes certificate and key container at once (`Remove-SigningKey`,
+  `Remove-Item -DeleteKey`) - and again in the pipeline's `finally` block, so a run that dies
+  between minting and signing leaves no key either. The public `.cer` stays in `Certificates\` and
+  in the package. The cost, accepted on purpose: every package needs its own trust step (the
+  installer's certificate row does it) and trust entries accumulate until removed.
+  `-KeepSigningKey` selects the previous behaviour; `-CertThumbprint` and `-PfxPath` imply it
+  (`Get-SigningKeyMode`). A one-time run never uses or deletes an older kept key - it lists them.
+  The GUI has no control for this: it uses a one-time key unless a `.pfx` is ticked.
+- **The one-time key exists only while signtool runs.** The first cut of this release minted the
+  certificate before `Sign-DriverPackage.ps1`, which runs `Inf2Cat` and then `signtool` - so the
+  key sat in `Cert:\CurrentUser\My`, usable by anything running as the user, for the whole catalog
+  rebuild: minutes for a pruned build, about an hour for a universal one. `Sign-DriverPackage.ps1`
+  now has two halves, `-CatalogOnly` (Inf2Cat and the membership check, no certificate looked for)
+  and `-SignOnly` (signtool and the checks, no Inf2Cat); without either it does both as before.
+  The pipeline rebuilds the catalog, then mints, then signs, then deletes, and logs how long the
+  key existed. The run's steps are now "Rebuilding catalog" and "Signing certificate + signing
+  catalog"; the count is unchanged.
+- **Trusting a certificate replaces the older project certificates.** One certificate per package
+  would otherwise leave one more self-signed root behind on every install. After adding the new
+  certificate, `Approve-DriverPatchCert.ps1` removes the older ones from `LocalMachine\Root` and
+  `TrustedPublisher` (listed inside the same confirmation), and the installer's certificate row
+  does the same through `certutil -delstore <store> <thumbprint>` phases appended after its
+  `-addstore` phases. The selection is `Select-SupersededPatchCertificate`: the project identity
+  check, minus the certificate being trusted, and nothing when that one is unreadable. The row's
+  list is resolved when the package is built and written as plain
+  thumbprints (`Get-NviCertRemovalPhases`) - a script deciding at install time would depend on the
+  execution policy and put unsigned code into an elevated installer. It has two sources: the build
+  PC's trust stores, and the `DriverPatchSigning*.cer` files in `Certificates\`
+  (`Get-PatchCertificatesFromFolder`), the public certificate of every package the patcher built
+  before. The folder is what lets a universal package installed on another PC remove its
+  predecessors there; with the stores alone the row removed nothing on any machine but the one
+  that built it. The row's description says how many certificates it removes. Opt out with
+  `-KeepOlderTrustedCerts` (pipeline, `Add-SetupCertOption.ps1`, `Approve-DriverPatchCert.ps1`).
+  Cost: a package signed with a removed certificate, including an older one kept in the driver
+  store for rollback, no longer validates until its certificate is trusted again.
+
+### Added
+- **`-RemoveCertAfterInstall`: the installer can remove the package's certificate again.** Opt-in.
+  `Add-SetupCertOption.ps1 -RemoveAfterInstall` adds a second component, `GpuUnlockCertCleanup`
+  (row "Chameleon cert. cleanup", from `templates\GpuUnlockCertCleanup.nvi.template`), declared in
+  `setup.cfg` with a `type="after"` dependency on `Display.Driver`; its phases are
+  `certutil -delstore` of the embedded certificate from `Root` and `TrustedPublisher`. With both
+  rows ticked an install adds the certificate, installs the driver and removes the certificate,
+  leaving no project root. It follows from the measurement under Verification (a staged package
+  kept working without its certificate) and is off by default because that measurement does not
+  cover a Windows feature update. The step refuses the switch when the certificate to embed is
+  unreadable, and undoes only its own part if it fails.
+
+### Housekeeping (no change in what a run produces)
+- **`whitelist.json` is a quarter of its size** (190,746 -> 50,804 bytes; it is also embedded in
+  the `.exe`). 61 entries carried 12 distinct `template_section_family` bodies, each written out
+  in full. An entry that shares an earlier entry's family now names that entry's `key` instead
+  (a string where the object was); `Get-WhitelistTemplateFamily` resolves it, a reference that
+  names no entry with a written-out family throws, references do not chain, and the written-out
+  form still works everywhere. The file was rewritten by a script that then compared every
+  entry's resolved family and other fields with the original: 61 checked, 49 replaced, 0
+  differences.
+- Removed `Find-SectionBounds` from `Add-ExtraGpuSupport.ps1` (no caller anywhere).
+- `Add-SetupCertOption.ps1`: appending phases to an `.nvi` was written out twice (the certificate
+  row and the cleanup row); it is one function, `Add-NviPhaseLines`.
+- `Remove-DriverPatchCert.ps1` had its own copy of the subject patterns as the `-SubjectPattern`
+  default; the default is now the library's list (`$script:DriverPatchSubjectPatterns`), the one
+  the comments already said it "must match". The parameter still overrides it.
+- `PatchToolDiscovery.ps1`: the 55-line index of library functions in its header, which had to be
+  edited by hand with every function added, is a six-line list of the `Lib\` files.
+- Tests: `New-ScratchDir` / `Remove-ScratchDir` were defined in each of the four suites and the
+  in-memory certificate builder three times; they are in `Tests\TestHelpers.ps1`.
+- Verified by building the same package before and after (pruned, 621.35 installer `.exe`): of
+  1146 files, the 4 that differ are the ones that carry the run's certificate (`NV_DISP.CAT`,
+  `GpuUnlockCert.cer`, the two `.nvi`); the patched INF and `setup.cfg` are byte-identical. The
+  pruned build exercises the 58 `nv_dispi.inf` entries; the 3 `nvami.inf` entries are covered by
+  the entry-by-entry comparison above, not by that run. `Tests\Run.ps1`: 142 passed, three of
+  them new (the reference form, a broken reference, every shipped entry resolving).
+
+### Fixed
+- **The toolkit claimed Test Signing was required and that a patched driver "cannot load" with
+  Secure Boot on.** README, `docs\signing-and-trust.md`, AGENTS.md, the pipeline's preflight and
+  `Approve-DriverPatchCert.ps1` all said so. It is true of a driver whose binaries are self-signed
+  and not of this toolkit's output: the patch edits INFs only, `nvlddmkm.sys` keeps NVIDIA's
+  embedded signature (checked by the kernel at load), and the self-signed catalog is checked by
+  Plug and Play at install, where a certificate in `LocalMachine\Root` is enough.
+  `Get-BootSigningAdvice` no longer warns about Secure Boot on or Test Signing off; it says one
+  thing, when Test Signing is ON: that it is not needed here. The documentation no longer tells
+  anyone to turn Secure Boot off or run `bcdedit /set testsigning on`.
+- **Documentation implied a second copy of the certificate in `CurrentUser\Root`.** There is none
+  and never was: `certutil -addstore Root` writes the machine store, and the per-user view merges
+  it in. Said explicitly now, because the entry shown there looks like a separate one.
+
+### Verification
+- The measurement behind the Test Signing fix, on the machine 1.2.1's package was installed on
+  (Windows 11 Pro 26200, RTX A2000m `DEV_25B8`, driver 621.40): `Confirm-SecureBootUEFI` True;
+  `bcdedit /enum {current}` elevated shows no `testsigning`, `nointegritychecks` or `loadoptions`;
+  `SystemStartOptions` has no `TESTSIGNING`; `Win32_DeviceGuard.SecurityServicesRunning` includes
+  2 (memory integrity). `Get-PnpDevice` reports the GPU `OK` / `CM_PROB_NONE`, service `nvlddmkm`
+  Running, `nvidia-smi` lists the card. The loaded
+  `DriverStore\...\nv_dispwi.inf_amd64_...\nvlddmkm.sys` has a valid embedded signature by
+  `CN=NVIDIA Corporation`; `NV_DISP.CAT` in the same folder is signed by the project certificate;
+  the INF carries the spliced `SectionExtraGPU25B8_1` lines. One machine, one release.
+- `Remove-SigningKey` against a real throwaway certificate (non-exportable, `CurrentUser\My`): the
+  key file under `%APPDATA%\Microsoft\Crypto` existed before the call and was gone after it, and
+  the certificate was no longer listed.
+- A real run with the new default: pruned build from the 621.40 package NVIDIA App staged, all 9
+  steps in 136 s. The catalog is signed by
+  `CN=Chameleon Project - Customised driver for Nvidia GPU (one-time key 20261130-134955)`; after
+  the run that certificate is not in `Cert:\CurrentUser\My`, and the kept key from 1.2.1 that was
+  there before is still there, untouched and reported. The package's `GpuUnlockCert.nvi` parses
+  as XML and holds the 4 `-addstore` phases followed by 8 `-delstore` phases for the two project
+  certificates trusted on that PC (`5A542FA0...` in `Root` and `TrustedPublisher`, and
+  `2A4A4A0C...`, `CN=Local NVIDIA Driver Patch - Admin`, in `Root` only); the same two are what `Approve-DriverPatchCert.ps1`'s selection
+  returns when asked read-only. No trust store was changed.
+- The reordered signing, on a pruned build from the 621.35 installer `.exe` (the staged 621.40
+  package was gone by then - the driver had been removed with DDU): 9 steps, 145 s, step 7
+  "Rebuilding catalog" reported `1 catalog(s) rebuilt (not signed yet)`, step 8 minted, signed
+  (timestamped) and logged `One-time signing key deleted ... after 1 s`. Catalog signer and the
+  embedded `.cer` have the same thumbprint; no project certificate is left in
+  `Cert:\CurrentUser\My`. That package also carries the cleanup row and a removal list of four
+  earlier certificates, all from the `Certificates\` folder (none was trusted on the PC any more).
+- `Tests\Run.ps1`: 139 passed (was 122; two cover the order - catalog, mint, sign, delete, with no
+  Inf2Cat between minting and signing - and `Sign-DriverPackage.ps1` refusing both halves at once; three of the new ones cover the cleanup component: absent
+  without the switch, ordered after `Display.Driver` and removing only the embedded certificate
+  with it, refused for an unreadable `.cer`; one covers the `Certificates\` folder as a source:
+  earlier project certificates listed, the package's own, a foreign one, a broken file and a
+  `.cer` under another name not). The two boot-advice tests became three; four cover the
+  key-mode rule, the one-time subject, `Remove-SigningKey` on a thumbprint that is in no store,
+  and that the pipeline deletes the key on both paths (a text check - the real thing needs a store
+  and the WDK); six cover the replacement: the selection rule on in-memory certificates, the
+  generated phases, and `Add-SetupCertOption.ps1` writing them after the additions, never listing
+  the embedded certificate, and writing none with `-KeepOlderTrustedCerts`, with an empty list or
+  with an unreadable `.cer`.
+- `Source\Build.ps1` built `Chameleon-Patcher-1.3.0.exe` (file version 1.3.0.0, product
+  version `1.3.0`).
+- An install of that package on the same PC (setup.exe, custom install, *Chameleon GPU cert.* left
+  ticked, same driver version 621.40 already installed). The row's phases ran: afterwards
+  `LocalMachine\Root` and `TrustedPublisher` hold the one-time certificate `E673EC1F...` and
+  neither `5A542FA0...` nor `2A4A4A0C...`. This is the first time the row was observed through a
+  full install, additions and removals both.
+- **What that install also showed - a case the replacement did not foresee.** The new package's
+  INFs are identical to the staged ones, so Windows kept the existing driver store package
+  (`nv_dispwi.inf_amd64_a6f4b7a2c12bd307`, staged 2026-11-25) and imported nothing:
+  `setupapi.dev.log` has a `Device Install` section at 13:58 that succeeded from that package and
+  no import. Its `NV_DISP.CAT` is signed by `5A542FA0...`, the certificate the row had just
+  removed, and now reports an untrusted root. The device stayed `OK`, and after a reboot
+  (14:03) it is still `OK` / `CM_PROB_NONE`, `nvlddmkm` Running, `nvidia-smi` lists the card, no
+  Code Integrity event names the driver; Secure Boot on, Test Signing off. So on this machine a
+  staged package keeps working - through a device reinstall from the store and a reboot - after
+  the certificate that signed its catalog has left `Root`. Nothing was changed in the code for
+  this case; it is recorded under the open items in AGENTS.md.
+- **A real import, from a clean driver store, of a universal package built on another PC.** The
+  driver was removed with DDU (no `nv_disp*` package left, no `nvlddmkm` service, the GPU on the
+  Microsoft basic adapter), the project certificates were removed from `Root` and
+  `TrustedPublisher` by hand, and a universal 621.40 package (43 INFs, built by this release's GUI,
+  then still labelled 1.2.2_beta and from before the signing was reordered, on a second machine, one-time certificate `352FAF39...`) was installed with the certificate row
+  ticked. `setupapi.dev.log`, 16:21: `Setup Import Driver Package ... nv_dispi.inf`,
+  `Driver package catalog is valid`, the WHQL check on the catalog fails with `0x800b0109`
+  (untrusted root for that policy, as expected of a self-signed catalog), the next check reports
+  `Success: File is signed in Authenticode(tm) catalog` and exits `0xe0000241` (Authenticode
+  signature by a trusted publisher), `Signer Score = 0x0F000000 (Authenticode)`, signer name the
+  one-time certificate; `Core Driver Package Import` and the device install both exit SUCCESS.
+  Afterwards: `nv_dispi.inf_amd64_670d6063080aef42` in the driver store with `NV_DISP.CAT` Valid,
+  the GPU `OK` / `CM_PROB_NONE`, `nvlddmkm` Running from that folder with NVIDIA's embedded
+  signature, `nvidia-smi` listing the card; `Root` and `TrustedPublisher` hold `352FAF39...` and
+  nothing else of the project; Secure Boot on, no `TESTSIGNING`. This is the import the earlier
+  entries could not show (the store had kept the old package), and it confirms the Test Signing
+  fix on the path that matters: staging a self-signed catalog needs the certificate in `Root`
+  (and `TrustedPublisher` for no prompt), nothing more. The package's removal list named one
+  certificate of the build PC that was not present here; `certutil -delstore` on it failed
+  nothing. Removal across machines is therefore still unobserved. After a reboot (16:25) the
+  state is the same: the GPU `OK`, `nvlddmkm` Running from the new package, the catalog Valid,
+  memory integrity running, no Code Integrity event naming the driver, and `nvidia-smi` showing
+  7 GB of the card's memory in use by a compute workload.
+- **Not done:** `Approve-DriverPatchCert.ps1`'s removal was not run; `-KeepSigningKey`, `-CertThumbprint` and `-PfxPath` were not re-run end to
+  end after the change; the GUI was built but not driven. Whether a certificate can be taken out
+  of `Root` once its package is installed is not measured, so nothing does that.
+
 ## [1.2.1] - 2026-11-26
 
 A review of 1.2.0 against the project's own threat model ("blessing something that is not
@@ -88,8 +278,21 @@ NVIDIA's", "a package that looks finished but is not"). Each entry says what was
   PowerShell 5.1): ASCII check on every `.ps1`, `Tests\Run.ps1`, both builds, SHA256.
   `.github\workflows\release.yml` runs on a `v<version>` tag: it refuses a tag that does not match
   the source version, tests, builds the standalone `.exe` from the tagged commit and attaches it to
-  the release with a `.sha256` file. **Neither workflow has run yet** - they were written against
-  the runner's documented contents, not observed on it.
+  the release with a `.sha256` file. `ci.yml` ran green on its third attempt: the first two
+  failed in the ASCII check, because `Get-ChildItem -LiteralPath ... -Include *.ps1` does not filter
+  and the check read the `.cs` sources and the images too; it now filters with `Where-Object`.
+  The run on `main` after the merge then failed in one test that predates this release
+  (`rejects a certificate issued by someone else`): the issued test certificate took its validity
+  from a fresh `Get-Date`, and when a second ticked over after the issuer was made, its `notAfter`
+  was one second later than the issuer's and `CertificateRequest.Create` refused it. The test now
+  uses the issuer's own validity.
+  `release.yml` published v1.2.1 on its fourth attempt (the tag was moved to each fix). What it
+  needed that the first version did not have: the GitHub CLI installed in the job (taken from the
+  `cli/cli` release as `gh_<version>_windows_amd64.zip`), extraction with `7z` into its own folder
+  (`-oghcli` as one token, `-y` - the archive's root `LICENSE` collided with the repository's, and
+  `System.IO.Compression.ZipFile` is not loaded in Windows PowerShell 5.1), and
+  `$ErrorActionPreference = 'Continue'` around `gh release view`, whose "release not found" on
+  stderr otherwise ends the step.
 - `Tests\PipelineSafety.Tests.ps1`, 27 tests: 7z lookup order, the boot-state reader and its
   wording, `Get-DefaultOutputPath`, whole-package source verification (unsigned `setup.exe` and a
   planted `NVI2` DLL refused, a validly signed binary accepted, the manifest note), the `-Json`
@@ -106,10 +309,19 @@ NVIDIA's", "a package that looks finished but is not"). Each entry says what was
   GUI. The dialog text was checked from a screenshot.
 - The `-Json` queries were run against the real staged package (`-ShowOutputPath` answered
   `Downloads\NVIDIA-621.40-8f0c84c5_Patched`).
-- **Not done:** a real patch run end to end (no driver was installed, no trust store touched), so
-  the `.partial` rename is covered by the failing-run test and by reading, not by a full successful
-  run; the GUI's other dialogs (missing tools, untrusted source, pruned build) compile against the
-  JSON fields but were not exercised by hand.
+- A real run, after the release: the standalone 1.2.1 GUI, pruned build, on the 621.40 package
+  NVIDIA App staged (RTX A2000m, `DEV_25B8&SUBSYS_000010DE`). All 9 steps passed in 2 min 21 s: the
+  source check reported 239 of 246 `Display.Driver` files in NVIDIA's catalog, the 14 installer
+  binaries and the 5 unverifiable manifests; the preflight warned that Secure Boot is on and Test
+  Signing off; the gate passed 58/58 on `nv_dispwi.inf` (this release's name for `nv_dispi.inf`);
+  the work was done in `...\Downloads\NVIDIA-621.40-8f0c84c5_Patched_RTX-A2000m.partial` and the
+  finished package is under the final name with no `.partial` left behind. On that run 36 of the
+  58 entries logged "no stock install section ... is close enough to the captured template" (best
+  match 0.71 against the 0.8 threshold) and were spliced as captured; the A2000m entry itself did
+  get its donor line.
+- **Not done:** installing that package (Secure Boot is on, on the machine it was built on); the
+  GUI's other dialogs (missing tools, untrusted source, pruned build on an unsupported GPU) compile
+  against the JSON fields but were not exercised by hand.
 
 ## [1.2.0] - 2026-11-25
 
