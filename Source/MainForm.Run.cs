@@ -111,7 +111,7 @@ namespace ChameleonPatcherGui
                 return;
             }
             // No password check here on purpose. The normal case needs no password at all: the
-            // pipeline signs with the private key already in Cert:\CurrentUser\My. It is passed
+            // pipeline signs with a one-time key it mints itself (1.3.0). It is passed
             // -NonInteractive below, so if a password genuinely IS required (a .pfx whose key
             // isn't in this machine's store, or a first-ever cert that needs a .pfx backup) it
             // fails with an explanatory message instead of blocking on a prompt this GUI cannot

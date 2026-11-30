@@ -21,7 +21,10 @@ source (see [Source verification](#source-verification)).
 5. **Enabling PhysX / NVIDIA App for the unlocked GPUs** - `-SkipOptionalComponents` skips it.
 6. **Verifying the patch actually applied** - the gate, run **before** signing.
    `-SkipPatchVerification` bypasses it; there is rarely a good reason to.
-7. **Signing certificate** - reuses the key in your store, mints one only if there is none.
+7. **Signing certificate** - mints a one-time certificate, after the catalog has been rebuilt and
+   immediately before it is signed; the key is deleted as soon as it is. `-KeepSigningKey` reuses
+   a key kept in your store instead. (In the run's own numbering the catalog rebuild comes first
+   and "certificate + signing" is one step.)
 8. **Rebuilding + signing catalog** - `Inf2Cat` then `signtool`, then a check that every INF is a
    member of the catalog it declares.
 9. **Adding opt-in cert-trust option to installer** - the `GpuUnlockCert` checkbox row.
@@ -32,9 +35,11 @@ never leaves a folder under the final name: what it leaves is the `.partial` fol
 inspection, named as unfinished, and removed by the next run. (Before 1.2.1 a failed run left
 `<name>_Patched` itself, with `setup.exe`, patched INFs and NVIDIA's now-invalid catalog in it.)
 
-The preflight also reads this boot's Test Signing and Secure Boot state from the registry and warns
-before the long part starts if the result could not load on this PC as it is now. It is a warning,
-not a stop: a package is often built on one machine for another.
+The preflight also reads this boot's Test Signing and Secure Boot state from the registry. Neither
+stops the result from loading (see
+[Trusting the certificate](signing-and-trust.md#trusting-the-certificate)); the one note it prints is
+that Test Signing, if it is on, is not needed. Up to 1.2.1 it warned that the package "cannot load"
+with Secure Boot on, which was wrong.
 
 The catalog rebuild dominates the wall clock, by a wide margin: `Inf2Cat.exe` is a single-threaded
 32-bit tool that re-validates the whole `Display.Driver` folder once per INF, and a real package has
@@ -279,7 +284,7 @@ Three safety rules:
 
   A pruned run on such a box completes and is a no-op: it keeps the INF that matches the desktop
   card, splices in 58 mobile-GPU lines nothing there can ever match, reports `PASSED`, and signs the
-  result - NVIDIA's own driver for a GPU that already works, needing Test Signing mode to install.
+  result - NVIDIA's own driver for a GPU that already works, needing a newly trusted root to install.
   The universal build (the default) is the correct choice there, and is never questioned. Pass
   `-AllowUnsupportedGpu` to build the pruned package anyway; `-CheckLocalGpuSupport` answers the same
   question without running anything. If no NVIDIA display GPU can be read at all the run continues

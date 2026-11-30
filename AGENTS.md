@@ -16,11 +16,16 @@ Three facts are fixed by Windows, not by this code:
 
 1. **An edited INF invalidates NVIDIA's catalog.** The package must be re-signed; nothing else makes
    Windows accept it.
-2. **A self-signed kernel-driver catalog loads only under Test Signing** (or with signature
-   enforcement disabled for one boot), and only if the certificate chains to `LocalMachine\Root`.
+2. **The re-signed catalog is accepted only if its certificate chains to `LocalMachine\Root`.**
    There is no "driver-only" trust store and `pnputil` does not establish trust. Adding the
    certificate to `Root` is therefore not a design flaw to be removed; it is the cost of the goal.
    What the code can do - and does - is keep that trust narrow, explicit and removable.
+   **Test Signing is NOT required.** Up to 1.2.1 this file said it was. The patch edits INFs only;
+   `nvlddmkm.sys` keeps NVIDIA's embedded signature, which is what the kernel checks at load. The
+   self-signed catalog is checked by Plug and Play at install, where `Root` trust is enough.
+   Measured 2026-11-30: Windows 11 26200, Secure Boot on, Test Signing off, HVCI running, patched
+   621.40 installed and loaded on an RTX A2000m (changelog, 1.3.0). A source whose binaries were
+   modified (`-SkipSourceVerification`) is outside that statement.
 3. **The re-signed output is trusted by the machine.** That makes the INPUT the security boundary:
    whatever the pipeline is given, it blesses. Source verification exists for that reason.
 
@@ -30,7 +35,7 @@ but is not (no unlock, wrong files). Most mechanisms below serve one of these.
 
 ## How to check a claim before you make it
 
-- `.\Tests\Run.ps1` - 122 Pester tests, ~20 s, Pester 3.4 (built into Windows PowerShell 5.1). They
+- `.\Tests\Run.ps1` - 142 Pester tests, ~20 s, Pester 3.4 (built into Windows PowerShell 5.1). They
   build tiny packages, certificates and catalogs in `%TEMP%`; nothing touches a store. CI
   (`.github\workflows\ci.yml`) runs the same script on every push and pull request. Run it with
   `powershell.exe -File .\Tests\Run.ps1`: from a PowerShell 7 host one test (`Get-SystemToolPath`
@@ -47,17 +52,79 @@ but is not (no unlock, wrong files). Most mechanisms below serve one of these.
 ## Mechanisms that look like weaknesses - and why they are not
 
 ### Certificate in `Root` and `TrustedPublisher`
-Required for a self-signed driver to load (see above). `TrustedPublisher` only suppresses the
-"install this device software?" prompt. Mitigations already in place: trust is never added by the
+Required for the re-signed catalog to be accepted at install (see above). `TrustedPublisher` only
+suppresses the "install this device software?" prompt. Both are `LocalMachine` stores; the entries
+seen under `CurrentUser\Root` are the merged view of the machine store, not a second copy.
+Mitigations already in place: trust is never added by the
 pipeline itself (only by `Approve-DriverPatchCert.ps1`, run elevated and confirmed, or by the opt-in
 installer row); `Add-SetupCertOption.ps1` refuses a `.cer` that did not sign the package's catalog;
 `Approve-DriverPatchCert.ps1` refuses anything that is not a self-signed, code-signing, non-CA
-project certificate and warns if Test Signing is off; minted certificates are non-exportable, carry
+project certificate; minted certificates are non-exportable, carry
 critical `BasicConstraints CA=false`, Code Signing EKU only, 3-year validity; no `CA` store entry is
 ever written; `Remove-DriverPatchCert.ps1` inventories and withdraws trust.
 **A real defect would be:** trust added without an explicit user action, a certificate trusted that
 did not sign the package, a CA-capable certificate, or an entry in the `CA` store.
 **Do not propose:** "use a driver-specific store", "inject trust via pnputil", "avoid Root".
+
+### One-time signing key (default since 1.3.0)
+A run mints its own certificate, signs the catalog and deletes the private key at once
+(`Remove-SigningKey`, `Remove-Item -DeleteKey`), again in the pipeline's `finally` if the run dies
+between minting and signing. The certificate is minted AFTER the catalog is rebuilt
+(`Sign-DriverPackage.ps1 -CatalogOnly`, then mint, then `-SignOnly`): Inf2Cat takes minutes to an
+hour and needs no key, so the key exists only for the seconds signtool runs, and the pipeline
+logs that time. Moving the minting back in front of the rebuild is a defect, not a tidy-up. A certificate in `Root` whose key no longer exists vouches only for
+what that run signed. Before, one non-exportable key stayed in `Cert:\CurrentUser\My` for as long
+as its certificate was trusted, usable by anything running as the user. The cost is deliberate:
+every package brings its own certificate and needs its own trust step (the installer row does it).
+So that trust entries do not pile up, both places that ADD trust also remove the older project
+certificates (see the next section); a one-time subject carries a time stamp
+(`Get-OneTimeSigningSubject`) so the ones that remain can be told apart. `-KeepSigningKey`, `-CertThumbprint` and
+`-PfxPath` select the kept-key behaviour (`Get-SigningKeyMode`); everything under "Passwords" and
+the old-key cleanup applies to that mode only. A one-time run never deletes an older kept key.
+**A real defect would be:** a one-time key surviving its run on any path, a one-time run deleting
+a key it did not mint, or a named key (`-CertThumbprint`, `-PfxPath`) being deleted.
+**Do not propose:** deleting the certificate from `Root` after install as a default - whether a
+staged package is re-verified on a later reinstall or feature update has not been measured.
+
+### Trusting a certificate replaces the older ones (1.3.0)
+`Approve-DriverPatchCert.ps1` and the installer row remove the older project certificates from
+`LocalMachine\Root` and `TrustedPublisher` after adding the new one, so a machine carries one
+project root at a time. "Older project certificate" is `Select-SupersededPatchCertificate`: passes
+`Test-ProjectSigningCertificate`, is not the one being trusted; with no readable thumbprint to keep,
+nothing is selected. `Approve` lists them inside the same confirmation. The installer row cannot
+evaluate a rule at install time without running a script from an unsigned manifest, so
+`Add-SetupCertOption.ps1` resolves the list at BUILD time and
+writes plain `certutil -delstore <store> <thumbprint>` phases after the `-addstore` ones
+(`Get-NviCertRemovalPhases`); `certutil` answers 0 for an absent thumbprint, so a thumbprint that
+is not on the installing PC fails nothing. The list has two sources: the build machine's trust
+stores, and the `DriverPatchSigning*.cer` files in `Certificates\`
+(`Get-PatchCertificatesFromFolder`) - the public certificate of every package this patcher built.
+The second is what makes a universal package, installed on ANOTHER PC, remove its predecessors
+there; the build machine's stores know nothing about that PC. Files go through the same identity
+check as store entries, so a `.cer` dropped into the folder is not removed anywhere unless it is
+a project certificate - and removing a project certificate is what the feature is for. `-KeepOlderTrustedCerts` turns it off in all three scripts.
+Consequence, accepted: a package signed with a removed certificate (including an older one still
+in the DriverStore, i.e. driver rollback) no longer validates until that certificate is trusted
+again.
+**A real defect would be:** removal before the new certificate is added, a certificate selected
+by subject alone, the certificate being trusted appearing on its own removal list, or removal
+without the user having ticked the row / confirmed the prompt.
+**Do not propose:** a PowerShell phase in the `.nvi` to decide at install time - it depends on
+the execution policy and adds a script nobody signed to an elevated installer.
+
+### Removing the package's own certificate after install (opt-in, 1.3.0)
+`-RemoveCertAfterInstall` (pipeline) / `-RemoveAfterInstall` (`Add-SetupCertOption.ps1`) adds a
+second component, `GpuUnlockCertCleanup` ("Chameleon cert. cleanup"), declared in `setup.cfg` with
+a dependency on `Display.Driver` of `type="after"` - the mirror image of the certificate row - whose
+phases are `certutil -delstore` of the embedded certificate from both stores. The machine is then
+left with no project root. Off by default and it must stay so: what is measured is one machine
+where a staged package kept working through a device reinstall and a reboot without its
+certificate; a feature update and a driver store re-import are not. `Approve-DriverPatchCert.ps1`
+has no such switch because it does not install anything and so has no "after": the manual
+equivalent is `Remove-DriverPatchCert.ps1 -Thumbprint <tp>` once the driver is in.
+**A real defect would be:** the cleanup component declared without the `after` dependency on
+`Display.Driver` (the certificate could go before the import), the component added without the
+switch, or it removing any thumbprint other than the embedded certificate's.
 
 ### Passwords
 Signing always runs `signtool /sha1 <thumbprint>` from `Cert:\CurrentUser\My`. A `.pfx` is imported
@@ -105,7 +172,9 @@ on the first release nobody has entered, which is exactly the failure the heuris
 prevent. If NVIDIA ever renames beyond the tiers, the error says so and an alias is the fix.
 
 ### Captured section templates merged with a stock "donor"
-`whitelist.json` holds install-section bodies captured from 595.79. They name sections by NVIDIA's
+`whitelist.json` holds install-section bodies captured from 595.79 (written out once per distinct
+body; an entry sharing one names the `key` of the entry that carries it -
+`Get-WhitelistTemplateFamily`). They name sections by NVIDIA's
 numbering at capture time and only do the jobs that existed then (621.x added
 `nv_ngx_builtins_copyfiles`). `Merge-InfTemplateWithDonor` picks the closest stock install section
 of THIS INF (Jaccard >= 0.8) and adds every section-referencing directive it has for a job the
@@ -238,7 +307,33 @@ files round-trip byte for byte).
 - No tests for the GUI, or for the scripts that need a real certificate store or the WDK.
 - The `TESTSIGNING` boot-option token was checked on a machine with Test Signing OFF only; the ON
   case rests on Windows' documented behaviour, not on a measurement here.
-- CI and the release workflow were written for `windows-latest` and have not run yet.
+- "Loads without Test Signing" is measured on one machine and one release (621.40, Windows 11
+  26200). Nothing in the pipeline checks that every kernel binary in a package carries its own
+  valid signature; a package where one does not would need Test Signing and nothing says so.
+- Whether a certificate can leave `Root` once the package is installed: measured once
+  (2026-11-30, changelog 1.3.0) - the staged package kept working through a device reinstall from
+  the driver store and a reboot after its catalog's certificate was removed. Not measured: a
+  feature update, a driver store re-import, another Windows build. Removing the certificate after
+  install is therefore opt-in only (`-RemoveCertAfterInstall`).
+- The cleanup component (`GpuUnlockCertCleanup`) has not been observed through an install: that
+  the installer honours its `after` dependency on `Display.Driver`, and renders the row, rests on
+  the certificate row using the same mechanism the other way round.
+- Installing a package whose INFs equal the staged ones imports nothing: the store keeps the old
+  catalog, and the row removes the certificate that signed it while trusting one that signs
+  nothing on the machine. Harmless as measured (same entry), but the trust stores then say
+  something other than "the certificate of the installed package".
+- The GUI has no control for `-KeepSigningKey` or `-KeepOlderTrustedCerts`; it always uses a
+  one-time key unless a `.pfx` is ticked, and the row always replaces older certificates.
+- The installer row's `-addstore` and `-delstore` phases were observed through one full install
+  (621.40, 2026-11-30); `Approve-DriverPatchCert.ps1`'s removal was not run (it needs elevation
+  and changes trust). On another PC the row removes only what the build side knew about: its own
+  trust stores and its `Certificates\` folder. Certificates of packages built by a different copy
+  of the patcher, or before that folder was emptied, stay; `-RemoveCertAfterInstall` avoids the
+  question. The removal on a second PC has not been observed.
+- `Remove-SigningKey` is tested against a real key by hand only (see changelog 1.3.0), not in
+  `Tests\`, which touch no store.
+- `release.yml` downloads the GitHub CLI archive without checking its hash, in a job that can
+  write releases; pin a SHA256 for that download.
 - The released `.exe` is not Authenticode-signed; the release carries a SHA256 instead.
 
 ## When you change something

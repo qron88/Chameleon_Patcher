@@ -41,9 +41,11 @@ Two independent gates have to come off, and the patcher handles both:
 
 Editing INFs invalidates NVIDIA's catalog, so the patcher rebuilds it with `Inf2Cat` and re-signs it
 with a self-signed code-signing certificate minted on your machine. **A patched package therefore
-installs only on a machine that trusts that certificate and has Windows Test Signing mode on** (which
-requires Secure Boot to be off) - see
-[Trusting the certificate](docs/signing-and-trust.md#trusting-the-certificate).
+installs only on a machine that trusts that certificate** - see
+[Trusting the certificate](docs/signing-and-trust.md#trusting-the-certificate). Test Signing mode is
+**not** needed and Secure Boot can stay on: the driver binaries keep NVIDIA's own signatures, only the
+catalog is re-signed (versions up to 1.2.1 said otherwise). The certificate is made for one run and
+its private key is deleted as soon as the catalog is signed.
 
 The driver binaries are not modified. The entries come from `Scripts\whitelist.json`, and the patching
 is written to survive NVIDIA renumbering and renaming INFs between releases; what has actually been run
@@ -63,7 +65,7 @@ end to end is listed under [Coverage and limits](docs/pipeline.md#coverage-and-l
    minutes, almost all of it in the catalog rebuild; ticking *Build for this PC only* brings that down
    to a few minutes.
 5. **Install** from the `<name>_Patched` folder: run its `setup.exe` and leave the *Chameleon GPU
-   cert.* box ticked, with Test Signing mode on. Details:
+   cert.* box ticked. Details:
    [Installing the patched driver](#installing-the-patched-driver).
 
 To check first whether the GPU in this PC is one the patcher unlocks:
@@ -88,7 +90,7 @@ opens the download page.
   on the signature; `-SkipTimestamp` skips the attempt.
 - **Already in Windows:** Windows PowerShell 5.1 (PowerShell 7 is a deliberate non-dependency), .NET
   Framework 4.x, `certutil.exe` and the PKI module.
-- **To install the result:** Test Signing mode, a trusted certificate, administrator rights - and a
+- **To install the result:** a trusted certificate, administrator rights - and a
   driver to patch; the project bundles none.
 - **To rebuild the app:** nothing extra - `Source\Build.ps1` uses the `csc.exe` that ships with the
   .NET Framework.
@@ -105,7 +107,7 @@ details** opens the live log. When it finishes it offers to launch the patched `
 
 | Option | Default | What it does |
 |---|---|---|
-| Sign with an existing certificate from a .pfx file | off | For signing with a key exported from another PC. Shows the `.pfx` and password fields. Normally leave it off: the key in your certificate store is used, and a PC without one gets a certificate minted automatically. |
+| Sign with an existing certificate from a .pfx file | off | For signing with a key exported from another PC. Shows the `.pfx` and password fields. Normally leave it off: each run then mints a one-time certificate and deletes its key after signing. |
 | Add a certificate-trust checkbox to the installer, ticked by default (recommended) | **on** | Adds a *Chameleon GPU cert.* row to `setup.exe`'s custom options that trusts the signing certificate during install. Off: `setup.exe` changes no trust settings and you run `Approve-DriverPatchCert.ps1` yourself. |
 | Build for this PC only - much faster, but not portable to other machines | off | Drops the OEM INFs that cannot match this PC, which cuts the catalog rebuild from tens of minutes to a few. See [Making a run finish in minutes](docs/pipeline.md#making-a-run-finish-in-minutes). |
 | Delete the output folder first if it already exists | off | Off: an existing output folder stops the run. On: the app asks once more, then removes it. |
@@ -143,14 +145,18 @@ The app is a front end for one script, which you can run directly:
 .\Scripts\Invoke-DriverPatchPipeline.ps1 -SourceExePath "621.24-desktop-win10-win11-64bit-international-dch-whql.exe"
 ```
 
-No certificate and no password are needed: the pipeline finds your existing signing key in
-`Cert:\CurrentUser\My`, so every driver release keeps using the certificate you already trust.
+No certificate and no password are needed: the run mints a one-time certificate, signs with it and
+deletes its private key. Each package therefore carries its own certificate, which the installer's
+*Chameleon GPU cert.* box trusts for you.
 
 | Switch | Effect |
 |---|---|
+| `-KeepSigningKey` | Keep one signing key in `Cert:\CurrentUser\My` and reuse it on every run (the behaviour up to 1.2.1): trust once, at the price of a key that stays usable. |
 | `-SourcePackagePath "<folder>"` | Start from an already-unpacked package instead of an `.exe`. |
 | `-PruneForeignOemInfs` | Build for this PC only (the fast, non-portable build). |
 | `-OutputPath "<folder>"` | Put the result somewhere other than the default. |
+| `-KeepOlderTrustedCerts` | The installer's certificate box only adds this run's certificate; it does not remove the older project certificates trusted on this PC. |
+| `-RemoveCertAfterInstall` | Add a second installer row that removes this run's certificate again once the driver is installed, leaving no project root on the machine. Opt-in - see [what was measured](docs/signing-and-trust.md#removing-the-certificate-again-after-the-install-opt-in). |
 | `-SkipSetupCertOption` | Leave `setup.cfg` untouched; trust the certificate yourself. |
 | `-SkipTimestamp` | Sign fully offline. |
 | `-NonInteractive` | Never prompt; fail with a clear message instead. |
@@ -170,10 +176,10 @@ be run as its own script; the order and the reasons for it are in
 
 ## Installing the patched driver
 
-The target machine needs two things first: **Test Signing mode on** (Secure Boot off, then
-`bcdedit /set testsigning on` and a reboot) and **the signing certificate trusted**. The installer's
-*Chameleon GPU cert.* box does the second for you; the other ways are in
-[Trusting the certificate](docs/signing-and-trust.md#trusting-the-certificate).
+The target machine needs one thing first: **the signing certificate trusted**. The installer's
+*Chameleon GPU cert.* box does that for you; the other ways are in
+[Trusting the certificate](docs/signing-and-trust.md#trusting-the-certificate). Test Signing mode is
+not needed, and Secure Boot can stay on.
 
 Then either run `setup.exe` from the patched package root for the full NVIDIA installer, or install the
 driver alone:
@@ -250,17 +256,17 @@ tables, with every device ID and subsystem, are in **[docs/supported-gpus.md](do
   anything to hardware that NVIDIA's driver does not already support at code level - it removes an
   INF-level gate and an internal validation gate, both already reachable in the shipped binary. The
   source must be NVIDIA-signed unless you override that explicitly.
-- The signing key is created **non-exportable** and is never written as a key file, so by default
-  there is no `.pfx` to leak. Be precise about what that buys: non-exportable means the key cannot be
-  extracted as a portable file, not that it cannot be misused. Code running as your user can still ask
-  that key to sign something, and the OS's own key-archive path can carry key material off the
-  machine. If you opt into `-Exportable`, keep the `.pfx` private - anyone holding it can sign kernel
-  drivers that your machine, once you trusted the cert, will accept.
+- The signing key is **one-time**: created non-exportable, used to sign one catalog, then deleted
+  together with its key container. The certificate you trust can therefore vouch only for the
+  package it came with. With `-KeepSigningKey` the key stays instead, and then be precise about what
+  non-exportable buys: the key cannot be extracted as a portable file, but code running as your user
+  can still ask it to sign something. If you opt into `-Exportable`, keep the `.pfx` private - anyone
+  holding it can sign code that your machine, once you trusted the cert, will accept.
 - **Trusting the certificate is the part with real blast radius, not the patching.** Every entry you
-  add to `Root` is a self-signed authority this machine accepts code from. Keep the number of trusted
-  patch certificates at one, prune what you no longer need - see
-  [Cleaning up trusted certificates](docs/signing-and-trust.md#cleaning-up-trusted-certificates) - and
-  turn Test Signing mode back off when you are done.
+  add to `Root` is a self-signed authority this machine accepts code from. Every one-time package
+  brings one, so trusting it removes the older project certificates - see
+  [Replacing older certificates](docs/signing-and-trust.md#replacing-older-certificates). If
+  you turned Test Signing mode on for an earlier version, turn it back off.
 - Applies to your own hardware; nothing here is transmitted anywhere.
 
 ## Contributors

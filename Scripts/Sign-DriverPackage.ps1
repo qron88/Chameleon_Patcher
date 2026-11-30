@@ -66,12 +66,23 @@ param(
 
     [string]$SignToolPath,
 
-    [string]$Inf2CatPath
+    [string]$Inf2CatPath,
+
+    # Only rebuild the catalog (Inf2Cat) and check it; sign nothing and look for no certificate.
+    # The pipeline uses the two halves so that a one-time signing key is not minted until the long
+    # part is over: Inf2Cat takes minutes to an hour and needs no key.
+    [switch]$CatalogOnly,
+
+    # Only sign the catalogs that are already there (built by an earlier -CatalogOnly call), then
+    # run the same checks. Inf2Cat is not run.
+    [switch]$SignOnly
 )
 
 $ErrorActionPreference = 'Stop'
 
 . (Join-Path $PSScriptRoot "PatchToolDiscovery.ps1")
+
+if ($CatalogOnly -and $SignOnly) { throw "-CatalogOnly and -SignOnly are the two halves of this script; pass one of them, or neither for both." }
 
 if (-not (Test-Path -LiteralPath $DisplayDriverPath)) { throw "Path not found: $DisplayDriverPath" }
 $DisplayDriverPath = (Resolve-Path -LiteralPath $DisplayDriverPath).Path
@@ -83,8 +94,14 @@ Write-Host "Using Inf2Cat:  $inf2cat"
 Write-Host "Using signtool: $signtool"
 
 # --- Decide which certificate signs, BEFORE doing any expensive work ----------------------------
+# Not with -CatalogOnly: that half signs nothing, and the pipeline calls it precisely because the
+# certificate does not exist yet.
 $storeCert = $null
-if ($PfxPath -and -not $CertThumbprint) {
+$expectedThumbprint = $null
+if ($CatalogOnly) {
+    Write-Host "Catalog only - nothing is signed in this call." -ForegroundColor DarkGray
+}
+elseif ($PfxPath -and -not $CertThumbprint) {
     if (-not (Test-Path -LiteralPath $PfxPath)) { throw "Pfx not found: $PfxPath" }
     if (-not $PfxPassword) {
         if ($NonInteractive) {
@@ -98,29 +115,37 @@ else {
     $cerCandidates = Get-SigningCerCandidates -CertificatesDir (Join-Path (Split-Path $PSScriptRoot -Parent) "Certificates")
     $storeCert = Resolve-SigningCertificate -Thumbprint $CertThumbprint -CerPathCandidates $cerCandidates -SearchStore
 }
-if (-not $storeCert) {
-    throw "No signing identity available. Pass -CertThumbprint (a cert in Cert:\CurrentUser\My), or -PfxPath with its password."
+if (-not $CatalogOnly) {
+    if (-not $storeCert) {
+        throw "No signing identity available. Pass -CertThumbprint (a cert in Cert:\CurrentUser\My), or -PfxPath with its password."
+    }
+    $expectedThumbprint = $storeCert.Thumbprint
+    Write-Host "Signing from the certificate store - no password on any command line." -ForegroundColor Green
+    Write-Host "  Subject:    $($storeCert.Subject)"
+    Write-Host "  Thumbprint: $($storeCert.Thumbprint)"
+    Write-Host "  Expires:    $($storeCert.NotAfter)"
 }
-$expectedThumbprint = $storeCert.Thumbprint
-Write-Host "Signing from the certificate store - no password on any command line." -ForegroundColor Green
-Write-Host "  Subject:    $($storeCert.Subject)"
-Write-Host "  Thumbprint: $($storeCert.Thumbprint)"
-Write-Host "  Expires:    $($storeCert.NotAfter)"
 
 # --- Rebuild the catalog ----------------------------------------------------------------------
 $declared = Get-InfDeclaredCatalog -Folder $DisplayDriverPath
 if ($declared.Count -eq 0) { throw "No INF in $DisplayDriverPath declares a catalog (CatalogFile=) - nothing to sign." }
 
-Write-Host "`nRebuilding catalog from patched INFs..." -ForegroundColor Cyan
-$inf2catExit = Invoke-NativeTool -FilePath $inf2cat -Arguments @("/driver:$DisplayDriverPath", "/os:$OSList", "/verbose")
-if ($inf2catExit -ne 0) {
-    throw "Inf2Cat failed with exit code $inf2catExit. Check the driver folder for INF errors."
+if ($SignOnly) {
+    Write-Host "`nSign only - using the catalog(s) already built for this folder." -ForegroundColor DarkGray
+}
+else {
+    Write-Host "`nRebuilding catalog from patched INFs..." -ForegroundColor Cyan
+    $inf2catExit = Invoke-NativeTool -FilePath $inf2cat -Arguments @("/driver:$DisplayDriverPath", "/os:$OSList", "/verbose")
+    if ($inf2catExit -ne 0) {
+        throw "Inf2Cat failed with exit code $inf2catExit. Check the driver folder for INF errors."
+    }
 }
 
 $toSign = @()
 foreach ($name in @($declared.Keys | Sort-Object)) {
     $p = Join-Path $DisplayDriverPath $name
     if (-not (Test-Path -LiteralPath $p)) {
+        if ($SignOnly) { throw "$name is declared by the INFs but is not in $DisplayDriverPath - -SignOnly signs a catalog an earlier -CatalogOnly call built, and there is none." }
         throw "$name is declared by $($declared[$name].Count) INF(s) ($(@($declared[$name])[0..2] -join ', ')...) but Inf2Cat did not produce it."
     }
     $toSign += Get-Item -LiteralPath $p
@@ -139,7 +164,7 @@ function Get-SignArguments {
     return $a
 }
 
-foreach ($cat in $toSign) {
+foreach ($cat in $(if ($CatalogOnly) { @() } else { $toSign })) {
     Write-Host "`nSigning $($cat.Name)..." -ForegroundColor Cyan
 
     $timestamped = $false
@@ -168,7 +193,9 @@ foreach ($cat in $toSign) {
 # --- Coverage: every INF is in the catalog it declares ----------------------------------------
 # The signature check above says WHO signed; this says WHAT was signed. Inf2Cat exits 0 in cases
 # where it did not hash every INF (a filtered /os list, an INF with no decoration for these OS
-# targets), and a patched INF outside the catalog is refused at install time.
+# targets), and a patched INF outside the catalog is refused at install time. Run in both halves:
+# with -CatalogOnly it stops a bad catalog before a certificate is minted for it, and with
+# -SignOnly it also catches an INF edited after the catalog was built.
 $notCovered = @()
 foreach ($name in $declared.Keys) {
     $infs = @($declared[$name] | ForEach-Object { Join-Path $DisplayDriverPath $_ })
@@ -180,4 +207,5 @@ if ($notCovered.Count) {
     throw "These INFs are not members of the catalog they declare, so Windows would refuse them: $($notCovered -join ', ')."
 }
 $infCount = @($declared.Values | ForEach-Object { $_ }).Count
-Write-Host "`nDone. $($toSign.Count) catalog(s) rebuilt and signed; all $infCount INF(s) are members of the catalog they declare." -ForegroundColor Green
+$did = if ($CatalogOnly) { 'rebuilt (not signed yet)' } elseif ($SignOnly) { 'signed' } else { 'rebuilt and signed' }
+Write-Host "`nDone. $($toSign.Count) catalog(s) $did; all $infCount INF(s) are members of the catalog they declare." -ForegroundColor Green

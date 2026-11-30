@@ -87,18 +87,7 @@ $script:FixtureWhitelist = @(
 $script:MatchLine = '%NVIDIA_DEV.2E46% = SectionExtraGPU2E46_1, PCI\VEN_10DE&DEV_2E46&SUBSYS_14581558'
 $script:StringsLine = 'NVIDIA_DEV.2E46 = "NVIDIA GeForce RTX 4060 Laptop GPU"'
 
-function New-ScratchDir {
-    param([string]$Hint = 'integrity')
-    $root = Join-Path ([System.IO.Path]::GetTempPath()) 'chameleon-patcher-tests'
-    $dir = Join-Path $root ($Hint + '-' + [System.Guid]::NewGuid().ToString('N').Substring(0, 8))
-    New-Item -ItemType Directory -Path $dir -Force | Out-Null
-    return $dir
-}
-
-function Remove-ScratchDir {
-    param([string]$Path)
-    if ($Path -and (Test-Path -LiteralPath $Path)) { Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction SilentlyContinue }
-}
+. (Join-Path $PSScriptRoot 'TestHelpers.ps1')
 
 # Writes a stock-looking package, BOM-less UTF-8 like NVIDIA's own INFs, and returns its paths.
 # -SplitDeviceLine reproduces an entry continued with a trailing backslash, which every per-line
@@ -555,6 +544,152 @@ Describe 'Installer cert option when Display.Driver already has a <dependencies>
         }
     }
     finally { Remove-ScratchDir -Path $dir }
+}
+
+Describe 'Installer cert option replaces older project certificates (1.3.0)' {
+    # A real (in-memory) certificate as the .cer, so the script knows which certificate stays.
+    function New-FixturePackage {
+        $dir = New-ScratchDir -Hint 'certrow'
+        New-Item -ItemType Directory -Path (Join-Path $dir 'Display.Driver') -Force | Out-Null
+        $thumbprint = New-TestCerFile -Path (Join-Path $dir 'new.cer') -Subject 'CN=Chameleon Project - Fixture'
+        $cfg = @(
+            '<?xml version="1.0" encoding="utf-8"?>'
+            '<setup>'
+            '	<install>'
+            '		<sub-package name="Display.Driver" disposition="critical">'
+            '		</sub-package>'
+            '	</install>'
+            '</setup>'
+        ) -join "`r`n"
+        [System.IO.File]::WriteAllText((Join-Path $dir 'setup.cfg'), $cfg, (New-Object System.Text.UTF8Encoding($false)))
+        return [PSCustomObject]@{ Dir = $dir; Thumbprint = $thumbprint }
+    }
+    function Get-NviPhases {
+        param([string]$Dir)
+        $nvi = New-Object System.Xml.XmlDocument
+        $nvi.Load((Join-Path $Dir 'GpuUnlockCert\GpuUnlockCert.nvi'))
+        return [PSCustomObject]@{ Doc = $nvi; Exes = @($nvi.SelectNodes('//phases/exe')) }
+    }
+    $oldA = '11' * 20
+    $oldB = '22' * 20
+
+    It 'adds certutil -delstore phases for the given thumbprints, after the -addstore phases' {
+        $fx = New-FixturePackage
+        try {
+            & (Join-Path $script:ScriptsDir 'Add-SetupCertOption.ps1') -PackageRoot $fx.Dir -CerPath (Join-Path $fx.Dir 'new.cer') `
+                -SupersededThumbprint @($oldA, $oldB, $fx.Thumbprint) -WarningAction SilentlyContinue | Out-Null
+            $p = Get-NviPhases -Dir $fx.Dir
+            $verbs = @($p.Exes | ForEach-Object { @($_.arg)[0].value })
+            @($verbs | Where-Object { $_ -eq '-addstore' }).Count | Should Be 4
+            @($verbs | Where-Object { $_ -eq '-delstore' }).Count | Should Be 8
+            # Every removal comes after every addition: the new certificate is trusted first.
+            ([array]::LastIndexOf($verbs, '-addstore') -lt [array]::IndexOf($verbs, '-delstore')) | Should Be $true
+            $removed = @($p.Exes | Where-Object { @($_.arg)[0].value -eq '-delstore' } | ForEach-Object { @($_.arg)[2].value } | Sort-Object -Unique)
+            ($removed -join ',') | Should Be ($oldA + ',' + $oldB)
+            # The certificate being embedded is never on its own removal list, even if handed in.
+            ($removed -contains $fx.Thumbprint) | Should Be $false
+            $p.Doc.OuterXml | Should Match 'It also removes 2 older certificate'
+        }
+        finally { Remove-ScratchDir -Path $fx.Dir }
+    }
+    It 'adds no removal phase with -KeepOlderTrustedCerts, or when there is nothing to remove' {
+        foreach ($extra in @(@{ KeepOlderTrustedCerts = $true; SupersededThumbprint = @($oldA) }, @{ SupersededThumbprint = @() })) {
+            $fx = New-FixturePackage
+            try {
+                & (Join-Path $script:ScriptsDir 'Add-SetupCertOption.ps1') -PackageRoot $fx.Dir -CerPath (Join-Path $fx.Dir 'new.cer') @extra -WarningAction SilentlyContinue | Out-Null
+                $p = Get-NviPhases -Dir $fx.Dir
+                @($p.Exes | Where-Object { @($_.arg)[0].value -eq '-delstore' }).Count | Should Be 0
+                @($p.Exes).Count | Should Be 4
+                $p.Doc.OuterXml | Should Not Match 'It also removes'
+            }
+            finally { Remove-ScratchDir -Path $fx.Dir }
+        }
+    }
+    It 'also removes the certificates of earlier packages found as .cer files in the Certificates folder' {
+        # What makes a universal package clean up on ANOTHER PC: the build PC's trust stores say
+        # nothing about that machine, but the Certificates folder holds the public certificate of
+        # every package this patcher built before. Superset checks, because the default list also
+        # includes whatever project certificates the machine running the tests happens to trust.
+        function New-CerFile {
+            param([string]$Dir, [string]$Subject, [string]$Name)
+            return (New-TestCerFile -Path (Join-Path $Dir $Name) -Subject $Subject)
+        }
+        $fx = New-FixturePackage
+        $certDir = New-ScratchDir -Hint 'certdir'
+        try {
+            # The package's own certificate has to be a project certificate with the EKU here, and
+            # it sits in the folder too - exactly as after a real run.
+            $newTp = New-CerFile -Dir $certDir -Subject 'CN=Chameleon Project - This package' -Name 'DriverPatchSigning_NEW.cer'
+            $old1 = New-CerFile -Dir $certDir -Subject 'CN=Chameleon Project - Earlier package 1' -Name 'DriverPatchSigning_OLD1.cer'
+            $old2 = New-CerFile -Dir $certDir -Subject 'CN=Chameleon Project - Earlier package 2' -Name 'DriverPatchSigning_OLD2.cer'
+            $foreign = New-CerFile -Dir $certDir -Subject 'CN=Someone Else' -Name 'DriverPatchSigning_FOREIGN.cer'
+            $ignored = New-CerFile -Dir $certDir -Subject 'CN=Chameleon Project - Not a signing export' -Name 'other.cer'
+            [System.IO.File]::WriteAllText((Join-Path $certDir 'DriverPatchSigning_BROKEN.cer'), 'x')
+            & (Join-Path $script:ScriptsDir 'Add-SetupCertOption.ps1') -PackageRoot $fx.Dir -CerPath (Join-Path $certDir 'DriverPatchSigning_NEW.cer') `
+                -CertificatesDir $certDir -WarningAction SilentlyContinue | Out-Null
+            $removed = @((Get-NviPhases -Dir $fx.Dir).Exes | Where-Object { @($_.arg)[0].value -eq '-delstore' } | ForEach-Object { @($_.arg)[2].value } | Sort-Object -Unique)
+            ($removed -contains $old1) | Should Be $true
+            ($removed -contains $old2) | Should Be $true
+            ($removed -contains $newTp) | Should Be $false      # never the certificate being trusted
+            ($removed -contains $foreign) | Should Be $false    # the identity check applies to files too
+            ($removed -contains $ignored) | Should Be $false    # only DriverPatchSigning*.cer are read
+        }
+        finally { Remove-ScratchDir -Path $fx.Dir; Remove-ScratchDir -Path $certDir }
+    }
+    It 'adds no cleanup component unless asked' {
+        $fx = New-FixturePackage
+        try {
+            & (Join-Path $script:ScriptsDir 'Add-SetupCertOption.ps1') -PackageRoot $fx.Dir -CerPath (Join-Path $fx.Dir 'new.cer') `
+                -SupersededThumbprint @() -WarningAction SilentlyContinue | Out-Null
+            (Test-Path -LiteralPath (Join-Path $fx.Dir 'GpuUnlockCertCleanup')) | Should Be $false
+            [System.IO.File]::ReadAllText((Join-Path $fx.Dir 'setup.cfg')) | Should Not Match 'GpuUnlockCertCleanup'
+        }
+        finally { Remove-ScratchDir -Path $fx.Dir }
+    }
+    It 'with -RemoveAfterInstall adds a component that runs after Display.Driver and removes the embedded certificate' {
+        $fx = New-FixturePackage
+        try {
+            & (Join-Path $script:ScriptsDir 'Add-SetupCertOption.ps1') -PackageRoot $fx.Dir -CerPath (Join-Path $fx.Dir 'new.cer') `
+                -SupersededThumbprint @($oldA) -RemoveAfterInstall -WarningAction SilentlyContinue | Out-Null
+            $cfg = New-Object System.Xml.XmlDocument
+            $cfg.Load((Join-Path $fx.Dir 'setup.cfg'))
+            # Order: the certificate row before the driver, the cleanup row after it.
+            @($cfg.SelectNodes("//sub-package[@name='Display.Driver']/dependencies/package[@package='GpuUnlockCert'][@type='after']")).Count | Should Be 1
+            @($cfg.SelectNodes("//sub-package[@name='GpuUnlockCertCleanup']/dependencies/package[@package='Display.Driver'][@type='after']")).Count | Should Be 1
+            @($cfg.SelectNodes("//sub-package[@name='GpuUnlockCertCleanup']")).Count | Should Be 1
+            $nvi = New-Object System.Xml.XmlDocument
+            $nvi.Load((Join-Path $fx.Dir 'GpuUnlockCertCleanup\GpuUnlockCertCleanup.nvi'))
+            $exes = @($nvi.SelectNodes('//phases/exe'))
+            $exes.Count | Should Be 4
+            @($exes | Where-Object { @($_.arg)[0].value -ne '-delstore' -or @($_.arg)[2].value -ne $fx.Thumbprint }).Count | Should Be 0
+            (@($exes | ForEach-Object { @($_.arg)[1].value } | Sort-Object -Unique) -join ',') | Should Be 'Root,TrustedPublisher'
+            # The first row is untouched by the second: it still adds the certificate and removes the old one.
+            $p = Get-NviPhases -Dir $fx.Dir
+            @($p.Exes | Where-Object { @($_.arg)[0].value -eq '-addstore' }).Count | Should Be 4
+            @($p.Exes | Where-Object { @($_.arg)[0].value -eq '-delstore' -and @($_.arg)[2].value -eq $oldA }).Count | Should Be 4
+            @($p.Exes | Where-Object { @($_.arg)[2].value -eq $fx.Thumbprint }).Count | Should Be 0
+        }
+        finally { Remove-ScratchDir -Path $fx.Dir }
+    }
+    It 'refuses -RemoveAfterInstall when the certificate to remove cannot be read, and leaves no cleanup folder' {
+        $fx = New-FixturePackage
+        try {
+            [System.IO.File]::WriteAllText((Join-Path $fx.Dir 'bad.cer'), 'x')
+            { & (Join-Path $script:ScriptsDir 'Add-SetupCertOption.ps1') -PackageRoot $fx.Dir -CerPath (Join-Path $fx.Dir 'bad.cer') -RemoveAfterInstall -WarningAction SilentlyContinue | Out-Null } | Should Throw
+            (Test-Path -LiteralPath (Join-Path $fx.Dir 'GpuUnlockCertCleanup')) | Should Be $false
+        }
+        finally { Remove-ScratchDir -Path $fx.Dir }
+    }
+    It 'removes nothing when the embedded file is not a readable certificate' {
+        $fx = New-FixturePackage
+        try {
+            [System.IO.File]::WriteAllText((Join-Path $fx.Dir 'bad.cer'), 'x')
+            & (Join-Path $script:ScriptsDir 'Add-SetupCertOption.ps1') -PackageRoot $fx.Dir -CerPath (Join-Path $fx.Dir 'bad.cer') `
+                -SupersededThumbprint @($oldA) -WarningAction SilentlyContinue | Out-Null
+            @((Get-NviPhases -Dir $fx.Dir).Exes | Where-Object { @($_.arg)[0].value -eq '-delstore' }).Count | Should Be 0
+        }
+        finally { Remove-ScratchDir -Path $fx.Dir }
+    }
 }
 
 Describe 'Tool report for an already-unpacked source (1.0.7)' {
