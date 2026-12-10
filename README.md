@@ -196,8 +196,10 @@ Use the main display INF that is actually in that folder - its name varies by re
 Under Custom Installation the **NVIDIA App** row is ticked, and leaving it ticked is the safe choice:
 `setup.exe` removes the App it finds before it looks at the bundled copy, so a machine that ends up
 with that row unticked loses the App without being told. Untick it only if you do not want the App at
-all. The patched package also drops the installer's own "is this an upgrade" check, because on a
-machine whose App was already removed once it could hide the row completely. The reasoning and the
+all. The patched package removes the two things that hid that row: the `NoNVAPPSupport*` lines the
+unlocked GPU's INF section inherited from an OEM template ("no NVIDIA App for this device"), and the
+installer's own "is this an upgrade" check, which on a machine whose App was already removed once
+answered "already installed" forever. Neither fix has been through a real install yet. The reasoning and the
 measurement are in
 [PhysX and the NVIDIA App](docs/pipeline.md#the-nvidia-app-is-removed-and-put-back).
 

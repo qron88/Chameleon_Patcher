@@ -24,9 +24,12 @@ $script:ScriptsDir = Join-Path $RepoRoot 'Scripts'
 
 # A package just large enough for Enable-OptionalComponents.ps1: one whitelisted device line, the
 # section it points at, a setup.cfg whose Display.NvApp row is locked and whose upgrade check skips,
-# and the bundled component manifest with the same check as an error.
+# and the bundled component manifest with the same check as an error. A second device/section pair
+# that no whitelist entry mentions is always written, so every test can assert the edits stop at the
+# sections the whitelisted GPUs own. -AppBlockFlags puts the App's off-switches into the owned
+# section, the way a spliced OEM template leaves them.
 function New-NvAppFixture {
-    param([string]$Hint = 'nvapp', [switch]$NoNvi, [switch]$UnclosedNvApp)
+    param([string]$Hint = 'nvapp', [switch]$NoNvi, [switch]$UnclosedNvApp, [switch]$AppBlockFlags)
     $dir = New-ScratchDir -Hint $Hint
 
     $driver = Join-Path $dir 'Display.Driver'
@@ -45,16 +48,36 @@ function New-NvAppFixture {
         ''
         '[NVIDIA_Devices.NTamd64.10]'
         '%NVIDIA_DEV.2E46% = Section001, PCI\VEN_10DE&DEV_2E46&SUBSYS_14581558'
+        '%NVIDIA_DEV.9999% = Section002, PCI\VEN_10DE&DEV_9999&SUBSYS_999910DE'
         ''
         '[Section001]'
         'CopyFiles = nv_sys_copyfiles'
+    )
+    if ($AppBlockFlags) {
+        # The shape the toolkit's spliced sections actually had on 2026-12-10: support flags and the
+        # App's off-switch side by side, plus a "= 0" line that is not an off-switch and a comment.
+        $inf += @(
+            'NoNVAPPSupport = 0 ; size of the App is not a reason here'
+            'NoNVAPPSupportOEM = 1 ; OEM build ships its own software centre'
+            'NoNVAPPSupportUDA = 1'
+            'NVSupportPhysx = 1'
+            'NVSupportGFExperienceUDA = 1'
+        )
+    }
+    $inf += @(
         ''
         '[nv_sys_copyfiles]'
         'nvlddmkm.sys'
         ''
+        '[Section002]'
+        'CopyFiles = nv_sys_copyfiles'
+        'NoNVAPPSupportUDA = 1'
+        'NoNVAPPSupportOEM = 1'
+        ''
         '[Strings]'
         'NVIDIA = "NVIDIA Corporation"'
         'NVIDIA_DEV.2E46 = "NVIDIA Fixture GPU"'
+        'NVIDIA_DEV.9999 = "NVIDIA Other GPU"'
         ''
     )
     [System.IO.File]::WriteAllLines((Join-Path $driver 'nv_dispi.inf'), [string[]]$inf, (New-Object System.Text.UTF8Encoding($false)))
@@ -268,6 +291,64 @@ Describe 'NVIDIA App: setup.cfg it cannot edit is left byte for byte alone' {
         It 'still fixes the component manifest' {
             $xml = [xml][System.IO.File]::ReadAllText($fx.Nvi)
             (@($xml.GetElementsByTagName('custom')) | Where-Object { $_.name -eq 'CheckIfNotAnUpgrade' }) | Should BeNullOrEmpty
+        }
+    }
+    finally { Remove-ScratchDir -Path $fx.Root }
+}
+
+# The row that never appeared even with a correct setup.cfg: the section the unlocked GPU uses said
+# "no NVIDIA App" in the INF itself. Measured 2026-12-10, 621.51 patched by 1.3.1 - the options page
+# listed driver, cert, PhysX and HD Audio, and [SectionExtraGPU25B8_1] read NoNVAPPSupportOEM = 1
+# and NoNVAPPSupportUDA = 1 next to NVSupportGFExperienceUDA = 1, while a stock section on which
+# NVIDIA does offer the App (Section001) carries no NoNVAPPSupport line at all.
+Describe 'NVIDIA App: the INF section no longer withholds it (1.3.1)' {
+    $fx = New-NvAppFixture -Hint 'nvapp-block' -AppBlockFlags
+    try {
+        $infPath = Join-Path (Join-Path $fx.Root 'Display.Driver') 'nv_dispi.inf'
+        $before = [System.IO.File]::ReadAllText($infPath)
+        Invoke-OptionalComponents -Root $fx.Root -Whitelist $fx.Whitelist
+        $after = [System.IO.File]::ReadAllText($infPath)
+
+        $lines = @([System.IO.File]::ReadAllLines($infPath))
+        $start = [Array]::IndexOf($lines, '[Section001]')
+        $end = [Array]::IndexOf($lines, '[nv_sys_copyfiles]')
+        $owned = @($lines[($start + 1)..($end - 1)])
+        $otherStart = [Array]::IndexOf($lines, '[Section002]')
+        $otherEnd = [Array]::IndexOf($lines, '[Strings]')
+        $foreign = @($lines[($otherStart + 1)..($otherEnd - 1)])
+
+        It 'removes both off-switches from the section the unlocked GPU uses' {
+            ($owned -match '^NoNVAPPSupportUDA\s*=') | Should BeNullOrEmpty
+            ($owned -match '^NoNVAPPSupportOEM\s*=') | Should BeNullOrEmpty
+        }
+
+        It 'leaves an "= 0" line in place - it is not an off-switch' {
+            ($owned -contains 'NoNVAPPSupport = 0 ; size of the App is not a reason here') | Should Be $true
+        }
+
+        It 'keeps the support flags it needs, exactly once each' {
+            (@($owned | Where-Object { $_ -match '^NVSupportPhysx\s*=\s*1$' })).Count | Should Be 1
+            (@($owned | Where-Object { $_ -match '^NVSupportGFExperienceUDA\s*=\s*1$' })).Count | Should Be 1
+        }
+
+        It 'leaves a section no whitelisted device uses exactly as shipped' {
+            ($foreign -contains 'NoNVAPPSupportUDA = 1') | Should Be $true
+            ($foreign -contains 'NoNVAPPSupportOEM = 1') | Should Be $true
+        }
+
+        It 'changes nothing else in the INF' {
+            # Only two whole lines go; the header, the device lines and every other line stay.
+            # (String.Replace with a count is .NET Core only, so the one-of-two removal is by index.)
+            $first = $before.IndexOf("NoNVAPPSupportUDA = 1`r`n")
+            $expected = $before.Remove($first, "NoNVAPPSupportUDA = 1`r`n".Length)
+            $expected = $expected.Replace("NoNVAPPSupportOEM = 1 ; OEM build ships its own software centre`r`n", '')
+            $after | Should Be $expected
+        }
+
+        It 'is idempotent - a second run leaves the INF byte for byte as it is' {
+            $bytes = (Get-Bytes -Path $infPath)
+            Invoke-OptionalComponents -Root $fx.Root -Whitelist $fx.Whitelist
+            (Get-Bytes -Path $infPath) | Should Be $bytes
         }
     }
     finally { Remove-ScratchDir -Path $fx.Root }

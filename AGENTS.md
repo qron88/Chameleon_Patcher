@@ -35,7 +35,7 @@ but is not (no unlock, wrong files). Most mechanisms below serve one of these.
 
 ## How to check a claim before you make it
 
-- `.\Tests\Run.ps1` - 168 Pester tests, ~25 s, Pester 3.4 (built into Windows PowerShell 5.1). They
+- `.\Tests\Run.ps1` - 174 Pester tests, ~25 s, Pester 3.4 (built into Windows PowerShell 5.1). They
   build tiny packages, certificates and catalogs in `%TEMP%`; nothing touches a store. CI
   (`.github\workflows\ci.yml`) runs the same script on every push and pull request. Run it with
   `powershell.exe -File .\Tests\Run.ps1`: from a PowerShell 7 host one test (`Get-SystemToolPath`
@@ -189,15 +189,35 @@ When a whitelisted device reuses a stock install section that other devices also
 whitelisted lines. Editing in place switched PhysX/App on for unrelated GPUs (seen on 621.24:
 `Section017`, `Section139`, `Section141`).
 
+### The unlocked GPU's INF section is the App's off-switch
+`Enable-OptionalComponents.ps1` splices the sections for unlocked GPUs from a template captured off an
+**OEM** display section (`whitelist.json`'s `template_section_family`, e.g. `NVIDIA_DEV.2438.0000.10DE`
+for the RTX A2000m). OEM builds ship their own software centre, so that template carries
+`NoNVAPPSupportOEM = 1` and `NoNVAPPSupportUDA = 1` - NVIDIA's per-device "no NVIDIA App here". Setting
+`NVSupportGFExperienceUDA = 1` next to them does nothing: the negative flag wins, the row never appears,
+and the installer removes an App it finds. Measured 2026-12-10, 621.51 patched by 1.3.1, run at 16:26:
+options page = driver, cert, PhysX, HD Audio; `[SectionExtraGPU25B8_1]` had both `NoNVAPPSupport*` lines,
+while `[Section001]` (a stock section NVIDIA does offer the App on) has neither. The script therefore
+removes the whole `NoNVAPPSupport*` family (prefix match, so `_UDA`/`_OEM`/whatever NVIDIA adds next) from
+the sections whitelisted devices use, and only those - same clone-before-edit rule, so a stock section
+shared with devices NVIDIA does not flag keeps them. `NoNVAPPSupport = 0` is not an off-switch and stays.
+**A real defect would be:** removing the flags from a section no whitelisted device uses, dropping a
+line that says `= 0`, or losing the support flags in the same edit - `Tests\NvAppInstall.Tests.ps1`
+pins all three and asserts the diff is exactly the two removed lines.
+**Do not propose** "just don't copy the flags in `Add-ExtraGpuSupport.ps1`" as the only fix: old packages
+and whitelist entries that REUSE a stock section never go through that path, and the same OEM template
+keeps getting recaptured. The removal belongs where the support flags are set.
+
 ### The NVIDIA App's upgrade check is removed, not downgraded
 `Display.NvApp`'s `CheckIfNotAnUpgrade` constraint is `level="skip"` in `setup.cfg` and
 `level="error"` in `NvApp\NvApp.nvi` as shipped; `Enable-OptionalComponents.ps1` removes the element
-from both files. Downgrading it does **not** work, and that was measured: the check runs while the
-installer decides *which components exist*, before the options page, so a failing check drops the row
-instead of skipping an install action - no level is read at that point. setup.exe meanwhile empties the
-App's folders (`Program Files`, `ProgramData`, `%LOCALAPPDATA%`) and leaves the installer's own record
-behind (`Installer2\Configs\Display.NvApp/<version>`), so the check answers "a newer or a same version
-is present" for a machine whose files are already gone.
+from both files. This is the *second* reason the row was missing, after the INF off-switch above, and it
+was the only one 1.3.1 tried to fix. Downgrading it does **not** work, and that was measured: the check
+runs while the installer decides *which components exist*, before the options page, so a failing check
+drops the row instead of skipping an install action - no level is read at that point. setup.exe meanwhile
+empties the App's folders (`Program Files`, `ProgramData`, `%LOCALAPPDATA%`) and leaves the installer's
+own record behind (`Installer2\Configs\Display.NvApp/<version>`), so the check answers "a newer or a same
+version is present" for a machine whose files are already gone.
 Measured 2026-12-10, 621.51: the App's folders gone at 13:37:32-13:37:36, `setup.exe` staging itself
 at 13:38:00, `Installer2` never getting a `Display.NvApp` entry (1.3.0, `skip`); then at 15:47 with
 1.3.1 the `setup.cfg` the installer actually read already carried `userSelectable="true"` and
@@ -323,12 +343,13 @@ files round-trip byte for byte).
 ## Known open items (real, documented, not yet done)
 
 - Narrowing `RM1457588` to reachable sections - needs a hardware install test.
-- The NVIDIA App fix (removing `CheckIfNotAnUpgrade`) has not been through a real install. What is
-  measured is the failure on 2026-12-10: the installed App's folders gone, no `Display.NvApp` entry in
-  `Installer2`, and the row still absent from the options page even with 1.3.1's `userSelectable="true"`
-  and `level="warn"` staged in the `setup.cfg` the installer read. That the row now appears and the
-  bundled App copies itself back is the same trace read forwards, not an observation. Confirm on
-  hardware before claiming it.
+- The NVIDIA App fixes (the `NoNVAPPSupport*` removal and the `CheckIfNotAnUpgrade` removals) have not
+  been through a real install. What is measured is the failure on 2026-12-10: the installed App's
+  folders gone, no `Display.NvApp` entry in `Installer2`, and the row absent from the options page on
+  every 621.51 run - with `NoNVAPPSupportUDA/OEM = 1` in the section the GPU uses (16:26, 1.3.1) and
+  with `userSelectable="true"` plus `level="warn"` staged in the `setup.cfg` the installer read (15:47).
+  That the row now appears and the bundled App copies itself back is the same trace read forwards, not
+  an observation. Confirm on hardware before claiming it.
 - The installer's certificate row has no uninstall phase; trust outlives the driver.
 - One-physical-line matchers (see the gate) - waiting for a single shared INF model.
 - The `.pfx` failure is still recognised by a phrase in the run's output (the queries are JSON).

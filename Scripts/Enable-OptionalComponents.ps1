@@ -22,6 +22,25 @@
   whitelisted device line to the install Section it points at, and ensures that Section carries
   both flags.
 
+  IT ALSO CLEARS THE OPPOSITE FLAGS. NVIDIA writes NoNVAPPSupportUDA and NoNVAPPSupportOEM into a
+  section to say "the NVIDIA App is not for this GPU", and the sections this toolkit splices are
+  built from a template captured off an OEM display section - OEM builds ship their own software
+  centre, so the template carries both of them. An unlocked GPU therefore inherited "no App"
+  from the template while also being given the "App supported" flag, and the negative one wins:
+  measured on 2026-12-10, 621.51 patched by 1.3.1 listed driver, cert, PhysX and HD Audio and no
+  App at all, on a SectionExtraGPU25B8_1 that read
+
+      NoNVAPPSupportOEM = 1
+      NoNVAPPSupportUDA = 1
+      NVSupportGFExperienceUDA = 1
+      NVSupportPhysx = 1
+
+  while a stock section on which NVIDIA does offer the App (Section001 of the same INF) carries
+  the two NVSupport lines and neither NoNVAPPSupport line. So the NoNVAPPSupport* family is
+  removed from the sections the whitelisted devices use - and only from those, with the same
+  clone-before-edit rule - because a GPU this toolkit exists to unlock has to be offered the App
+  NVIDIA ships in the package. A line that is already 0 is left where it is.
+
   SHARED SECTIONS ARE CLONED, NOT EDITED. Most whitelisted devices get a freshly spliced
   SectionExtraGPU* section, and the captured template already contains both flags. A few entries
   instead REUSE an existing stock section, because Add-ExtraGpuSupport.ps1 prefers a section already
@@ -56,10 +75,10 @@
   Whitelist INF names the prune step removed on purpose; their absence is a note, not a warning.
 
 .PARAMETER SkipInstallerSelectable
-  Leave setup.cfg and NvApp.nvi alone. The INF flags are still applied, but the NVIDIA App stays
-  locked on rather than becoming a row the user can untick, and its upgrade check stays in place -
-  so a machine already recorded as having the App at the same version is not offered the bundled
-  copy, and the install removes the App without putting it back.
+  Leave setup.cfg and NvApp.nvi alone. The INF flags are still applied - including removing the
+  NoNVAPPSupport* off-switches - but the NVIDIA App stays locked on rather than becoming a row the
+  user can untick, and its upgrade check stays in place, so the row can still be hidden on a machine
+  the installer records as already having the App.
 
 .EXAMPLE
   .\Enable-OptionalComponents.ps1 -PackageRoot "610.88_Patched"
@@ -93,8 +112,26 @@ $whitelist = Get-Content -LiteralPath $WhitelistPath -Raw | ConvertFrom-Json
 
 # --- 1. INF feature flags -----------------------------------------------------------------------
 $totalAdded = 0
+$totalRemoved = 0
 $sectionsTouched = 0
 $infsSeen = 0
+
+# The App's off-switches. Matched by prefix rather than by exact name: NVIDIA has shipped both
+# NoNVAPPSupportUDA and NoNVAPPSupportOEM in the same section, and the point is the whole family.
+# Source of the behaviour, not a guess: the 621.51 INF's own Section001 (a section NVIDIA offers
+# the App on) has neither line, the OEM-derived template this toolkit splices from has both.
+$appBlockPrefix = 'NoNVAPPSupport'
+
+# A section line that switches the App off, or $null. "= 0" is not an off-switch and is left alone,
+# same rule the feature flags use; a trailing "; comment" does not hide the flag.
+function Get-AppBlockFlag {
+    param([string]$Line)
+    $code = ($Line -split ';', 2)[0]
+    if ($code -match ('^\s*(' + $appBlockPrefix + '\w*)\s*=\s*(\S*)')) {
+        if ($Matches[2] -ne '0') { return $Matches[1] }
+    }
+    return $null
+}
 
 foreach ($key in $whitelist.PSObject.Properties.Name) {
     $entries = $whitelist.$key
@@ -197,9 +234,28 @@ foreach ($key in $whitelist.PSObject.Properties.Name) {
         }
 
         $addedHere = 0
+        $removedHere = 0
         foreach ($t in $ordered) {
             $start = $bounds[$t].Start
             $end   = $bounds[$t].End
+            $touched = $false
+
+            # Clear the App's off-switches first, bottom-up so the indices below stay valid, and
+            # shrink $end as lines go: the flag scan and the insertion point both work on the
+            # section as it will be written, not as it was read.
+            $blocked = New-Object System.Collections.Generic.List[string]
+            for ($j = $end - 1; $j -gt $start; $j--) {
+                $off = Get-AppBlockFlag -Line $lines[$j]
+                if (-not $off) { continue }
+                $blocked.Insert(0, $off)
+                $lines.RemoveAt($j)
+                $end--
+            }
+            if ($blocked.Count -gt 0) {
+                Write-Host ("  - [$t] no longer tells the installer to withhold the NVIDIA App (" + ($blocked -join ', ') + ")")
+                $removedHere += $blocked.Count
+                $touched = $true
+            }
 
             $missing = @()
             foreach ($f in $Flags) {
@@ -221,7 +277,10 @@ foreach ($key in $whitelist.PSObject.Properties.Name) {
                 }
                 if (-not $have) { $missing += $f }
             }
-            if ($missing.Count -eq 0) { continue }
+            if ($missing.Count -eq 0) {
+                if ($touched) { $sectionsTouched++ }
+                continue
+            }
 
             # Inside the body, ahead of any trailing blank or comment lines - the shared rule.
             $insertAt = Get-InfSectionIndex -Lines $lines -HeaderIndex $start -EndIndex $end
@@ -232,14 +291,15 @@ foreach ($key in $whitelist.PSObject.Properties.Name) {
             $sectionsTouched++
         }
 
-        if ($addedHere -gt 0 -or $cloned -gt 0) {
+        if ($addedHere -gt 0 -or $removedHere -gt 0 -or $cloned -gt 0) {
             if ($PSCmdlet.ShouldProcess($r.Path, "Write component feature flags")) {
                 Write-InfLines -Path $r.Path -Lines $lines -State $state
             }
             $totalAdded += $addedHere
+            $totalRemoved += $removedHere
         }
         else {
-            Write-Host "  all referenced sections already carry every flag - nothing to do" -ForegroundColor DarkGray
+            Write-Host "  all referenced sections already carry every flag and none block the App - nothing to do" -ForegroundColor DarkGray
         }
     }
 }
@@ -249,7 +309,7 @@ if ($infsSeen -eq 0) {
 }
 
 Write-Host ""
-Write-Host "Added $totalAdded flag line(s) across $sectionsTouched section(s)." -ForegroundColor Green
+Write-Host "Added $totalAdded flag line(s) and removed $totalRemoved App-blocking line(s) across $sectionsTouched section(s)." -ForegroundColor Green
 
 # Takes one self-closing element (the Match must cover it whole) out of a text, together with the
 # indentation in front of it and the line break behind it when the element sits on a line of its own.
@@ -281,6 +341,15 @@ function Remove-ConstraintElement {
 
 # --- 2. The NVIDIA App: a row the user can untick, and a copy that actually installs -------------
 # Two separate failures live in this one sub-package.
+#
+# Before either of them: step 1 has already cleared the NoNVAPPSupport* lines from the sections the
+# whitelisted GPUs use. That was the primary reason the row never appeared - the spliced section
+# literally said "no NVIDIA App here" while carrying the App-supported flag as well. Measured
+# 2026-12-10 on the 16:26 run of 621.51 patched by 1.3.1: no App row, with
+#   [SectionExtraGPU25B8_1] NoNVAPPSupportOEM = 1 / NoNVAPPSupportUDA = 1
+# against
+#   [Section001]            no NoNVAPPSupport line at all
+# in the same INF, and the App neither offered nor installed afterwards.
 #
 # (a) Display.NvApp ships disposition="default" userSelectable="false": pre-ticked and locked. PhysX
 #     is already disposition="default" with no userSelectable restriction, so it needs nothing here -
@@ -452,6 +521,6 @@ if (-not $SkipInstallerSelectable) {
 
 Write-Host ""
 Write-Host "PhysX and the NVIDIA App will now be offered for the whitelisted GPUs, both ticked by" -ForegroundColor Green
-Write-Host "default and both possible to untick under Custom Installation Options. Installing the" -ForegroundColor Green
-Write-Host "package installs the bundled NVIDIA App instead of leaving the machine without it." -ForegroundColor Green
+Write-Host "default and both possible to untick under Custom Installation Options. The INF sections these" -ForegroundColor Green
+Write-Host "GPUs use no longer say the App is unsupported, so the package can install its bundled copy." -ForegroundColor Green
 Write-Host "The App install itself is not verified through a real install - confirm on your own hardware." -ForegroundColor Yellow

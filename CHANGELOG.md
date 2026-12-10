@@ -11,27 +11,42 @@ be in the README are under [Reference notes](#reference-notes) at the end of thi
 ## [Unreleased]
 
 ### Fixed
-- **Installing the patched package left the machine without NVIDIA App.** Measured on 2026-12-10 with
-  621.51 on this machine, whose standalone NVIDIA App was 11.0.9.585 - the same version 621.51
-  bundles. `setup.exe` removes the App it finds and then never installs the bundled one, and the cause
-  is not the install step: the App's sub-package carries
-  `<custom name="CheckIfNotAnUpgrade" level="skip">` in `setup.cfg` and the same check as
-  `level="error"` in `NvApp\NvApp.nvi`, and that check is evaluated while the installer decides **which
-  components exist** - before the options page. The machine's installer record still said the App was
-  there (`HKLM\SOFTWARE\NVIDIA Corporation\Installer2\Configs\Display.NvApp/11.0.9.585`) while its files
-  had been deleted, so the check answered "a newer or a same version is present" and the row never
-  reached the page at all. 1.3.1 tried `warn`, which cannot help a row that is already gone: the
-  `setup.cfg` the 15:47 run actually used (`Installer2\installer.{2CC4CD35-...}\setup.cfg`) carried
-  `userSelectable="true"` and `level="warn"`, and the options page still listed only driver, cert,
-  PhysX and HD Audio, with only the App's EULA and privacy files staged. The 15:51 run, after
-  installing the App by hand, removed it again at 15:52:05 and put nothing back. The package is
+- **The NVIDIA App row never appeared, and the driver install removed an App that was already
+  installed.** Two separate causes; the first one alone was enough, and 1.3.1 fixed only the second.
+  1. **The INF section said "no NVIDIA App for this GPU".** `Enable-OptionalComponents.ps1` builds the
+     splices for unlocked GPUs from a template captured off an **OEM** display section, and OEM
+     builds ship their own software centre - so the template carries `NoNVAPPSupportOEM = 1` and
+     `NoNVAPPSupportUDA = 1`, NVIDIA's way of switching the App off for a device. The script set the
+     positive flag next to them, but the negative one wins. Measured 2026-12-10 on the 16:26 run of
+     621.51 patched by 1.3.1: the options page listed driver, cert, PhysX and HD Audio, and
+     `[SectionExtraGPU25B8_1]` - the section this machine's RTX A2000m uses - read
+     `NoNVAPPSupportOEM = 1`, `NoNVAPPSupportUDA = 1`, `NVSupportGFExperienceUDA = 1`,
+     `NVSupportPhysx = 1`, while `[Section001]` of the same INF, a stock section NVIDIA does offer the
+     App on, carries the two support lines and neither `NoNVAPPSupport` line. The script now removes
+     the whole `NoNVAPPSupport*` family from the sections the whitelisted devices use - and only
+     those, under the existing clone-before-edit rule, so a stock section shared with devices NVIDIA
+     does not flag stays as shipped. `NoNVAPPSupport = 0` is not an off-switch and is left alone.
+     Run on a copy of the INFs of that same 621.51 package: 24 lines removed (OEM and UDA in 12
+     spliced or cloned sections, `SectionExtraGPU25B8_1` included), no other line changed, and a
+     second run changed nothing. Not yet confirmed through a real install.
+  2. **`CheckIfNotAnUpgrade` hid the row even after that.** The App's sub-package carries
+     `<custom name="CheckIfNotAnUpgrade" level="skip">` in `setup.cfg` and the same check as
+     `level="error"` in `NvApp\NvApp.nvi`, and the check is evaluated while the installer decides
+     **which components exist** - before the options page, not at install time. The machine's
+     installer record still said the App was there
+     (`HKLM\SOFTWARE\NVIDIA Corporation\Installer2\Configs\Display.NvApp/11.0.9.585`) while its files
+     had been deleted, so the answer was "a newer or a same version is present" for a machine with no
+     App. 1.3.1 tried `level="warn"`, which cannot help a row that is already gone: the `setup.cfg`
+     the 15:47 run actually used (`Installer2\installer.{2CC4CD35-...}\setup.cfg`) carried
+     `userSelectable="true"` and `level="warn"`, and the row was still absent. Both constraints are
+     now **removed**, so a package that deletes the App can put its bundled copy back; the
+     constraints that read the INF support flags stay. Cost, accepted and documented: a machine whose
+     App is newer than the version the package bundles ends up with the bundled one.
+  Measured sequence, all on 2026-12-10: 13:37:32-13:37:36 setup.exe emptied the App's folders before
+  staging itself at 13:38:00 and `Installer2` never received a `Display.NvApp` entry; 15:47 and 15:51
+  (1.3.1) showed no row and put nothing back after the App was installed by hand; 16:26 (1.3.1 GUI
+  build) the same, with the `NoNVAPPSupport*` lines still in place. The package is
   `continueOnFailure="true"`, so the driver installed and nothing said the App was gone.
-  `Enable-OptionalComponents.ps1` now **removes** the constraint from both files instead of
-  downgrading it - a package that deletes the App has to be able to put it back, and only an absent
-  check lets the row be offered. The constraints that read the INF support flags stay, so the App is
-  still not offered on hardware NVIDIA does not flag. Cost, accepted and documented: a machine whose
-  App is newer than the version the package bundles ends up with the bundled one; the alternative
-  measured here is no App at all.
 
 ### Changed
 - **The window opens with "Build for this PC only" ticked, and the options are reordered to match
@@ -60,13 +75,15 @@ be in the README are under [Reference notes](#reference-notes) at the end of thi
   pin the contract at the source level; `Build.Tests.ps1` compiles the same sources with csc, so a
   broken edit fails the suite twice over.
 - `Tests\NvAppInstall.Tests.ps1`: the NVIDIA App fixes above, on a synthetic package - the row becomes
-  selectable, both upgrade checks are removed, the same-named constraint of another sub-package keeps
-  its `skip`, `-SkipInstallerSelectable` leaves both files byte for byte alone, a second run is a no-op,
-  a package without `NvApp.nvi` still gets the `setup.cfg` fix, and a `Display.NvApp` block with no
-  closing tag is left exactly as it was. Two of them assert that the only change is the attribute value
-  plus the one removed line, and the `NvApp.nvi` edit is counted node by node so it cannot take a
-  second constraint with it - both files are NVIDIA's own and the catalog hashes what the pipeline
-  writes. Verified with `.\Tests\Run.ps1`: 168 passed, 0 failed.
+  selectable, both upgrade checks are removed, the section the unlocked GPU uses loses its
+  `NoNVAPPSupport*` off-switches while an `= 0` line and a section no whitelisted device uses are left
+  alone, the same-named constraint of another sub-package keeps its `skip`, `-SkipInstallerSelectable`
+  leaves the installer files byte for byte alone, a second run is a no-op, a package without
+  `NvApp.nvi` still gets the `setup.cfg` fix, and a `Display.NvApp` block with no closing tag is left
+  exactly as it was. Three of them assert exactly what changed and nothing else - the two removed
+  lines, the flipped attribute, and a node count on `NvApp.nvi` so the edit cannot take a second
+  constraint with it - because these are NVIDIA's own files and the catalog hashes what the pipeline
+  writes. Verified with `.\Tests\Run.ps1`: 174 passed, 0 failed.
 
 ## [1.3.0] - 2026-11-30
 

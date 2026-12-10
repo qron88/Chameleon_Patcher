@@ -334,8 +334,23 @@ and `-SkipOptionalComponents` skips it.
 
 ### The NVIDIA App is removed and put back
 
-The App needs one more fix that PhysX does not, because it is the one component that can leave a
-machine worse off than before the install. The App's sub-package carries
+Two things kept the App's row off the options page, and both had to go.
+
+**1. The unlocked GPU's own INF section switched the App off.** The `SectionExtraGPU*` sections are
+spliced from a template captured off an **OEM** display section (`whitelist.json`'s
+`template_section_family`, e.g. `NVIDIA_DEV.2438.0000.10DE` for the RTX A2000m). OEM builds ship their
+own software centre, so that template carries `NoNVAPPSupportOEM = 1` and `NoNVAPPSupportUDA = 1` -
+NVIDIA's per-device "no NVIDIA App here". Adding `NVSupportGFExperienceUDA = 1` next to them does not
+help: the negative flag wins. Measured 2026-12-10, 621.51 patched by 1.3.1, run at 16:26: no App row,
+with `[SectionExtraGPU25B8_1]` (this machine's section) carrying both lines and `[Section001]` - a stock
+section NVIDIA does offer the App on - carrying neither. `Enable-OptionalComponents.ps1` now removes the
+whole `NoNVAPPSupport*` family (prefix match) from the sections whitelisted devices use, under the same
+clone-before-edit rule as the support flags; a line that says `= 0` is left alone. Run on a copy of
+that 621.51 package's INFs, it removed exactly 24 lines - the OEM and UDA line of 12 spliced or cloned
+sections, `SectionExtraGPU25B8_1` among them - and changed nothing else; a second run changed nothing.
+This step also runs under `-SkipInstallerSelectable`.
+
+**2. The upgrade check.** The App's sub-package carries
 `<custom name="CheckIfNotAnUpgrade">` in `setup.cfg` (`level="skip"`) and in `NvApp\NvApp.nvi`
 (`level="error"`). That check asks "is the App already here at the same or a newer version", and
 while `setup.exe` empties the App's folders it leaves the installer's own record behind
@@ -351,6 +366,7 @@ That is what was measured on 2026-12-10 with 621.51:
 | 13:37:32-13:37:36 | The App's folders under `Program Files`, `ProgramData` and `%LOCALAPPDATA%` are emptied, before `setup.exe` even stages its package (13:38:00). `Installer2` never receives a `Display.NvApp` entry. |
 | 15:47 | 621.51 patched by 1.3.1. The `setup.cfg` the installer used (`Installer2\installer.{2CC4CD35-...}\setup.cfg`) carries `userSelectable="true"` and `level="warn"`, and the options page still lists only driver, cert, PhysX and HD Audio. Only the App's EULA and privacy files are staged. |
 | 15:51 | Second run, after installing the App by hand. The App is removed again at 15:52:05, nothing is put back. |
+| 16:26 | 621.51 rebuilt with the upgrade check removed from both files. Still no row: `[SectionExtraGPU25B8_1]` carries `NoNVAPPSupportOEM = 1` and `NoNVAPPSupportUDA = 1` (cause 1 above). |
 
 The script therefore **removes** that constraint from both files instead of downgrading it. The
 constraints that read the INF support flags stay, so the App is still not offered on hardware NVIDIA
