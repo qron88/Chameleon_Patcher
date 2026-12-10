@@ -146,21 +146,16 @@ namespace ChameleonPatcherGui
                         "Unexpected output folder", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
-                if (!chkOverwrite.Checked)
-                {
-                    MessageBox.Show(
-                        this,
-                        "Output folder already exists:\n" + outputPath +
-                        "\n\nCheck \"Delete the output folder first\" to replace it, or remove it manually first.",
-                        "Output already exists",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
-                    return;
-                }
+                // No checkbox gates this any more: an existing output folder always gets one
+                // question. Yes deletes it and the run goes on; No stops the run and leaves the
+                // folder untouched. The pipeline itself never overwrites a previous run, so the
+                // delete has to happen here, before the child is started.
                 var confirm = MessageBox.Show(
                     this,
-                    "This will permanently delete:\n" + outputPath + "\n\nContinue?",
-                    "Confirm delete",
+                    "Output folder already exists:\n" + outputPath + "\n\n" +
+                    "Yes - delete it and patch again\n" +
+                    "No - stop; nothing is deleted",
+                    "Output already exists",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Warning);
                 if (confirm != DialogResult.Yes) return;
@@ -313,9 +308,11 @@ namespace ChameleonPatcherGui
             {
                 argsBuilder.Append(" -SkipSetupCertOption");
             }
-            // Opt-in, because it makes the output specific to this machine. The payoff is large:
-            // dropping the OEM display INFs that cannot match this PC took a 616.86 run from about
-            // 57 minutes to 7.6, almost all of it in the catalog rebuild.
+            // Ticked by default in the window - the fast path is what a run here usually means.
+            // The payoff is large: dropping the OEM display INFs that cannot match this PC took a
+            // 616.86 run from about 57 minutes to 7.6, almost all of it in the catalog rebuild.
+            // The pipeline's own default stays off; the switch is passed only while the box is
+            // ticked, so unticking still builds the portable package.
             if (chkPruneInfs.Checked)
             {
                 argsBuilder.Append(" -PruneForeignOemInfs");

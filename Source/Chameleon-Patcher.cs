@@ -24,8 +24,8 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("Project Chameleon")]
 [assembly: AssemblyDescription("NVIDIA driver GPU-unlock patcher")]
 [assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
-[assembly: AssemblyInformationalVersion("1.3.0")]
+[assembly: AssemblyFileVersion("1.3.1.0")]
+[assembly: AssemblyInformationalVersion("1.3.1")]
 
 namespace ChameleonPatcherGui
 {
@@ -68,7 +68,6 @@ namespace ChameleonPatcherGui
         private TextBox txtCertPath;
         private TextBox txtPassword;
         private CheckBox chkAddInstallerOption;
-        private CheckBox chkOverwrite;
         private CheckBox chkPruneInfs;
         private Button btnStart;
         private Button btnToggleDetails;

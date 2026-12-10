@@ -35,7 +35,7 @@ but is not (no unlock, wrong files). Most mechanisms below serve one of these.
 
 ## How to check a claim before you make it
 
-- `.\Tests\Run.ps1` - 142 Pester tests, ~20 s, Pester 3.4 (built into Windows PowerShell 5.1). They
+- `.\Tests\Run.ps1` - 166 Pester tests, ~25 s, Pester 3.4 (built into Windows PowerShell 5.1). They
   build tiny packages, certificates and catalogs in `%TEMP%`; nothing touches a store. CI
   (`.github\workflows\ci.yml`) runs the same script on every push and pull request. Run it with
   `powershell.exe -File .\Tests\Run.ps1`: from a PowerShell 7 host one test (`Get-SystemToolPath`
@@ -189,6 +189,24 @@ When a whitelisted device reuses a stock install section that other devices also
 whitelisted lines. Editing in place switched PhysX/App on for unrelated GPUs (seen on 621.24:
 `Section017`, `Section139`, `Section141`).
 
+### The NVIDIA App's upgrade check is downgraded from "skip" to "warn"
+`Display.NvApp`'s `CheckIfNotAnUpgrade` constraint is `level="skip"` in `setup.cfg` and
+`level="error"` in `NvApp\NvApp.nvi` as shipped; `Enable-OptionalComponents.ps1` rewrites both to
+`level="warn"`. This is not "forcing an optional component on": setup.exe removes the installed App
+**before** it evaluates that check, so over a same-version copy (11.0.9.585 on 2026-12-10, 621.51
+patched by 1.3.0) it answers "a newer or a same version is present", skips the component and leaves
+the machine with the driver and no App - silently, because the package is `continueOnFailure="true"`.
+The measured trace: the App's folders under `Program Files`, `ProgramData` and `%LOCALAPPDATA%` gone at
+13:37:32-13:37:36, `setup.exe` staging itself at 13:38:00, `Installer2` never getting a
+`Display.NvApp` entry. Warn installs the bundled copy instead.
+**A real defect would be:** the row becoming unselectable, the constraint being deleted outright (that
+would force the App on for every GPU), or the edit landing outside the `Display.NvApp` sub-package -
+`Tests\NvAppInstall.Tests.ps1` pins all three, including that the only bytes that change are those two
+attribute values.
+**Do not propose:** putting the level back to `skip` to "respect the user's newer App" - the copy that
+level protects has already been deleted by the time it is read. A machine with a newer App than the
+package bundles ends up with the bundled one; that is the accepted cost.
+
 ### The verification gate and its one-line limit
 `Test-DriverPatch.ps1` runs before signing and fails on: a missing whitelist INF, a missing entry in
 any `[NVIDIA_Devices*]` block, a dangling install section, an undefined `%token%`, unresolved
@@ -301,6 +319,10 @@ files round-trip byte for byte).
 ## Known open items (real, documented, not yet done)
 
 - Narrowing `RM1457588` to reachable sections - needs a hardware install test.
+- The NVIDIA App fix (`CheckIfNotAnUpgrade` at `level="warn"`) has not been through a real install.
+  What is measured is the failure: the installed App's folders gone and no `Display.NvApp` entry in
+  `Installer2` after a patched 621.51 install on 2026-12-10. That the bundled App now copies itself
+  back is the same trace read forwards, not an observation. Confirm on hardware before claiming it.
 - The installer's certificate row has no uninstall phase; trust outlives the driver.
 - One-physical-line matchers (see the gate) - waiting for a single shared INF model.
 - The `.pfx` failure is still recognised by a phrase in the run's output (the queries are JSON).

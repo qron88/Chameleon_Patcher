@@ -446,9 +446,9 @@ else {
     if (-not $OutputPath) { $OutputPath = Get-DefaultOutputPath -SourcePath $SourcePackagePath -Suffix $outputSuffix }
 }
 
-# The GUI needs the same answer before it starts, for its overwrite check and to launch setup.exe
-# afterwards. Rather than reimplementing the naming rule in C# and letting the two drift, it asks
-# here and uses whatever comes back.
+# The GUI needs the same answer before it starts, for its question about an output folder that
+# already exists and to launch setup.exe afterwards. Rather than reimplementing the naming rule in
+# C# and letting the two drift, it asks here and uses whatever comes back.
 if ($ShowOutputPath) {
     if ($Json) { Write-QueryJson ([ordered]@{ query = 'outputPath'; outputPath = $OutputPath }) }
     else { Write-Output $OutputPath }

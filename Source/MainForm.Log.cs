@@ -108,7 +108,6 @@ namespace ChameleonPatcherGui
             WriteRaw("driver input   : " + driverPath);
             WriteRaw("output folder  : " + outputPath);
             WriteRaw("installer opt  : " + (chkAddInstallerOption.Checked ? "add cert-trust checkbox" : "skipped"));
-            WriteRaw("overwrite      : " + chkOverwrite.Checked);
             WriteRaw("prune OEM INFs : " + (chkPruneInfs.Checked ? "yes - package will be specific to this PC" : "no - all INFs kept, portable"));
             WriteRaw("cert file      : " + (certPath.Length == 0 ? "(none - sign from the certificate store)" : certPath));
             WriteRaw("password given : " + (passwordSupplied ? "yes (value never logged)" : "no"));

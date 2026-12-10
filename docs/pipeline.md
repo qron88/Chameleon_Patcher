@@ -311,9 +311,10 @@ but that scan reads one physical line at a time, recognises only **literal** fil
 inside `Display.Driver` only. The captured section bodies in `whitelist.json` carry
 `CopyINF = nvppc.inf`, so this is a real thing to watch on a release nobody has run. The prune is
 also why a pruned package is not portable: by the time `setup.exe` runs, the INFs are gone, so
-whoever installs cannot change it. In the GUI it is the **"Build for this PC only"** checkbox,
-unticked by default, and ticking it on a machine this toolkit does not unlock gets a dialog offering
-the portable build instead.
+whoever installs cannot change it. In the GUI it is the **"Build for this PC only"** checkbox, ticked
+by default - the run this tool exists for is the one for this PC - and on a machine this toolkit does
+not unlock the run offers the portable build instead, unticking the box when accepted. The pipeline's
+own default stays off: a console run may want the portable package.
 
 ## PhysX and the NVIDIA App
 
@@ -330,6 +331,23 @@ flags. It also flips `Display.NvApp` from `disposition="default" userSelectable=
 and locked) to `userSelectable="true"`, so both components are ticked by default and both can be
 unticked under Custom Installation Options. It runs as a pipeline step before the catalog is built,
 and `-SkipOptionalComponents` skips it.
+
+### The NVIDIA App is removed and put back
+
+The App needs one more fix that PhysX does not, because it is the one component that can leave a
+machine worse off than before the install. `setup.exe` removes the installed App **before** it
+decides whether the bundled copy is an upgrade, and that check - `<custom name="CheckIfNotAnUpgrade">`
+in `setup.cfg` (`level="skip"`) and in `NvApp\NvApp.nvi` (`level="error"`) - then answers "a newer
+or a same version is present" for the copy it has just deleted and skips the component. Measured
+2026-12-10 with 621.51 patched by 1.3.0, where the installed standalone App and the bundled one were
+both 11.0.9.585: the App's folders went away at 13:37:32-13:37:36, `Installer2` never received a
+`Display.NvApp` entry, the driver installed, and the App was simply gone - quietly, because the
+package is `continueOnFailure="true"`.
+
+The script therefore also turns both of those checks into `level="warn"`, so the bundled App installs
+instead of being skipped. Cost, accepted: an App that is **newer** than the one the package bundles
+is replaced by the bundled version rather than kept. The alternative measured on this hardware is no
+App at all. `-SkipInstallerSelectable` leaves `setup.cfg` and `NvApp.nvi` as shipped.
 
 It deliberately does **not** delete the `setup.cfg` constraints: that would force these components on
 for every GPU, including ones NVIDIA flagged as unsupported. Most whitelisted devices get a freshly

@@ -33,6 +33,13 @@
   every GPU including ones NVIDIA flagged as unsupported, which is a much broader change than
   making the unlocked GPUs behave like first-class ones.
 
+  The NVIDIA App gets two more fixes, because it is the one component that can leave a machine worse
+  off: setup.exe removes the installed App before it decides whether the bundled copy is an upgrade,
+  and a same-version copy is then skipped - the driver installs and the App is gone. The
+  CheckIfNotAnUpgrade constraint in setup.cfg (level="skip") and in NvApp.nvi (level="error") is
+  turned into level="warn", so the bundled App installs instead. See step 2 in the body for the
+  measurement.
+
 .PARAMETER PackageRoot
   Root of the patched package. Must contain setup.cfg and Display.Driver.
 
@@ -46,8 +53,9 @@
   Whitelist INF names the prune step removed on purpose; their absence is a note, not a warning.
 
 .PARAMETER SkipInstallerSelectable
-  Leave setup.cfg alone. The INF flags are still applied, but the NVIDIA App stays locked on
-  rather than becoming a row the user can untick.
+  Leave setup.cfg and NvApp.nvi alone. The INF flags are still applied, but the NVIDIA App stays
+  locked on rather than becoming a row the user can untick, and its upgrade check keeps skipping the
+  bundled copy when the installed one is the same version.
 
 .EXAMPLE
   .\Enable-OptionalComponents.ps1 -PackageRoot "610.88_Patched"
@@ -239,13 +247,29 @@ if ($infsSeen -eq 0) {
 Write-Host ""
 Write-Host "Added $totalAdded flag line(s) across $sectionsTouched section(s)." -ForegroundColor Green
 
-# --- 2. Let the user untick the NVIDIA App ------------------------------------------------------
-# Display.NvApp ships disposition="default" userSelectable="false": pre-ticked and locked. PhysX
-# is already disposition="default" with no userSelectable restriction, so it needs nothing here -
-# once its feature flag is set it appears pre-ticked and can be unticked like any other row.
+# --- 2. The NVIDIA App: a row the user can untick, and a copy that actually installs -------------
+# Two separate failures live in this one sub-package.
+#
+# (a) Display.NvApp ships disposition="default" userSelectable="false": pre-ticked and locked. PhysX
+#     is already disposition="default" with no userSelectable restriction, so it needs nothing here -
+#     once its feature flag is set it appears pre-ticked and can be unticked like any other row.
+#
+# (b) Display.NvApp carries <custom name="CheckIfNotAnUpgrade" level="skip">, and NvApp.nvi carries the
+#     same check with level="error". Measured on 2026-12-10, 621.51 patched with 1.3.0: at
+#     13:37:32-13:37:36 - before setup.exe had staged its own installer package at 13:38:00 - the
+#     overlay was stopped, the App's folders under Program Files, ProgramData and LocalAppData went
+#     away, and no Display.NvApp entry ever reached Installer2. The bundled App is 11.0.9.585 and so
+#     was the installed one, so the upgrade check that runs after the removal answers "a newer or a
+#     same version is present" - and SKIPS the component. The driver installed, the NVIDIA App was
+#     gone, and nothing said so, because this package is continueOnFailure="true". That is the
+#     reported failure: installing the patched package removed the user's NVIDIA App.
+#     Level "warn" installs the bundled copy in that case and only reports the version, which is what
+#     a driver package has to do once the App it found has already been removed from the machine.
+#     Cost, accepted: a machine whose App is NEWER than the version the package bundles ends up with
+#     the bundled one instead of keeping it. The alternative measured here is no App at all.
 if (-not $SkipInstallerSelectable) {
     if (-not (Test-Path -LiteralPath $setupCfg)) {
-        Write-Warning "setup.cfg not found under $PackageRoot - skipping the NVIDIA App selectability change."
+        Write-Warning "setup.cfg not found under $PackageRoot - skipping both NVIDIA App setup.cfg changes."
     }
     else {
         # Read through the shared reader, and keep the original bytes for the rollback below. setup.cfg
@@ -260,30 +284,75 @@ if (-not $SkipInstallerSelectable) {
             Write-Warning "Could not find the Display.NvApp sub-package in setup.cfg - leaving it alone. The INF flags above still apply."
         }
         else {
-            $open = $m.Groups['open'].Value
-            if ($open -match 'userSelectable\s*=\s*"true"') {
-                Write-Host "NVIDIA App is already user-selectable in setup.cfg - nothing to do." -ForegroundColor DarkGray
+            # Both edits stay inside this one sub-package, so the block is cut out once and edited as
+            # a string: the file is never re-serialised, and no other sub-package can be touched.
+            $blockEnd = $cfg.IndexOf('</sub-package>', $m.Index)
+            if ($blockEnd -lt 0) {
+                Write-Warning "The Display.NvApp sub-package in setup.cfg has no closing tag - leaving it alone."
             }
             else {
-                if ($open -match 'userSelectable\s*=\s*"[^"]*"') {
-                    $newOpen = [regex]::Replace($open, 'userSelectable\s*=\s*"[^"]*"', 'userSelectable="true"')
+                $block = $cfg.Substring($m.Index, $blockEnd - $m.Index)
+                $newBlock = $block
+
+                # (a) Let the user untick the NVIDIA App.
+                $open = $m.Groups['open'].Value
+                if ($open -match 'userSelectable\s*=\s*"true"') {
+                    Write-Host "NVIDIA App is already user-selectable in setup.cfg." -ForegroundColor DarkGray
                 }
                 else {
-                    # No such attribute: add it just before the closing bracket.
-                    $newOpen = $open -replace '\s*>$', ' userSelectable="true">'
+                    if ($open -match 'userSelectable\s*=\s*"[^"]*"') {
+                        $newOpen = [regex]::Replace($open, 'userSelectable\s*=\s*"[^"]*"', 'userSelectable="true"')
+                    }
+                    else {
+                        # No such attribute: add it just before the closing bracket.
+                        $newOpen = $open -replace '\s*>$', ' userSelectable="true">'
+                    }
+                    $newBlock = $newBlock.Remove(0, $open.Length).Insert(0, $newOpen)
                 }
-                if ($PSCmdlet.ShouldProcess($setupCfg, "Make Display.NvApp user-selectable")) {
-                    Write-InfText -Path $setupCfg -Text $cfg.Remove($m.Index, $open.Length).Insert($m.Index, $newOpen) -State $cfgState
 
-                    # Verify structurally rather than trusting the replace, and put the file back if the
-                    # edit did not come out as intended - the rollback writes the bytes it read, so a
-                    # file that was untouched by a successful patch is byte-for-byte what it was.
+                # (b) Install the bundled copy instead of skipping it as "not an upgrade".
+                $gateRx = [regex]'<custom\b[^>]*\bname\s*=\s*"CheckIfNotAnUpgrade"[^>]*>'
+                $gate = $gateRx.Match($newBlock)
+                if (-not $gate.Success) {
+                    Write-Warning "Display.NvApp has no CheckIfNotAnUpgrade constraint - the App install gate is left as shipped."
+                }
+                elseif ($gate.Value -match 'level\s*=\s*"warn"') {
+                    Write-Host "The NVIDIA App install gate already warns instead of skipping - nothing to do." -ForegroundColor DarkGray
+                }
+                else {
+                    $newGate = [regex]::Replace($gate.Value, 'level\s*=\s*"[^"]*"', 'level="warn"')
+                    if ($newGate -eq $gate.Value) {
+                        Write-Warning "Display.NvApp's CheckIfNotAnUpgrade constraint has no level attribute - the App install gate is left as shipped."
+                    }
+                    else {
+                        $newBlock = $newBlock.Remove($gate.Index, $gate.Length).Insert($gate.Index, $newGate)
+                    }
+                }
+
+                if ($newBlock -eq $block) {
+                    Write-Host "NVIDIA App setup.cfg changes already applied - nothing to do." -ForegroundColor DarkGray
+                }
+                elseif ($PSCmdlet.ShouldProcess($setupCfg, "Make Display.NvApp selectable and installable")) {
+                    Write-InfText -Path $setupCfg -Text $cfg.Remove($m.Index, $block.Length).Insert($m.Index, $newBlock) -State $cfgState
+
+                    # Verify structurally rather than trusting the replaces, and put the file back if
+                    # the edit did not come out as intended - the rollback writes the bytes it read, so
+                    # a file that was untouched by a successful patch is byte-for-byte what it was.
                     try {
                         try { $xml = [xml]((Get-InfTextFile -Path $setupCfg).Text) }
                         catch { throw "setup.cfg is no longer valid XML after the edit. $_" }
                         $node = @($xml.GetElementsByTagName('sub-package')) | Where-Object { $_.name -eq 'Display.NvApp' } | Select-Object -First 1
                         if (-not $node) { throw "setup.cfg parses but Display.NvApp is gone." }
                         if ($node.userSelectable -ne 'true') { throw "Display.NvApp userSelectable is '$($node.userSelectable)', expected 'true'." }
+                        if ($gate.Success) {
+                            $gateNode = @($node.ChildNodes) |
+                                Where-Object { $_.Name -eq 'constraints' } |
+                                ForEach-Object { @($_.ChildNodes) } |
+                                Where-Object { $_.name -eq 'CheckIfNotAnUpgrade' } |
+                                Select-Object -First 1
+                            if (-not $gateNode) { throw "setup.cfg parses but Display.NvApp no longer has a CheckIfNotAnUpgrade constraint." }
+                            if ($gateNode.level -ne 'warn') { throw "Display.NvApp CheckIfNotAnUpgrade level is '$($gateNode.level)', expected 'warn'." }
+                        }
                     }
                     catch {
                         try {
@@ -293,8 +362,55 @@ if (-not $SkipInstallerSelectable) {
                         catch { Write-Warning "COULD NOT restore setup.cfg - re-copy it from the source package." }
                         throw
                     }
-                    Write-Host "NVIDIA App is now a row the user can untick (disposition stays 'default', so it starts ticked)." -ForegroundColor Green
+                    Write-Host "NVIDIA App is now a row the user can untick (disposition stays 'default', so it starts ticked)," -ForegroundColor Green
+                    Write-Host "and it installs over an equal or newer copy instead of being skipped after the old one is gone." -ForegroundColor Green
                 }
+            }
+        }
+    }
+
+    # (b) continues into the component manifest. setup.cfg decides whether the sub-package is taken;
+    # this constraint is re-checked while it installs, and level="error" there would abort the very
+    # install (a) was just unblocked.
+    $nvAppNvi = Join-Path (Join-Path $PackageRoot "NvApp") "NvApp.nvi"
+    if (-not (Test-Path -LiteralPath $nvAppNvi)) {
+        Write-Warning "NvApp.nvi not found under $PackageRoot - this package does not bundle the NVIDIA App; the App install gate is left as shipped."
+    }
+    else {
+        $nviState = Get-InfTextFile -Path $nvAppNvi
+        $nviText = $nviState.Text
+        $nviOriginalBytes = [System.IO.File]::ReadAllBytes($nvAppNvi)
+        $nviGateRx = [regex]'<custom\b[^>]*\bname\s*=\s*"CheckIfNotAnUpgrade"[^>]*>'
+        $nviGate = $nviGateRx.Match($nviText)
+        if (-not $nviGate.Success) {
+            Write-Warning "NvApp.nvi has no CheckIfNotAnUpgrade constraint - the App install gate is left as shipped."
+        }
+        elseif ($nviGate.Value -match 'level\s*=\s*"warn"') {
+            Write-Host "NvApp.nvi already warns instead of erroring on the same version - nothing to do." -ForegroundColor DarkGray
+        }
+        else {
+            $newNviGate = [regex]::Replace($nviGate.Value, 'level\s*=\s*"[^"]*"', 'level="warn"')
+            if ($newNviGate -eq $nviGate.Value) {
+                Write-Warning "NvApp.nvi's CheckIfNotAnUpgrade constraint has no level attribute - the App install gate is left as shipped."
+            }
+            elseif ($PSCmdlet.ShouldProcess($nvAppNvi, "Make NvApp.nvi's upgrade check a warning")) {
+                Write-InfText -Path $nvAppNvi -Text $nviText.Remove($nviGate.Index, $nviGate.Length).Insert($nviGate.Index, $newNviGate) -State $nviState
+                try {
+                    try { $nviXml = [xml]((Get-InfTextFile -Path $nvAppNvi).Text) }
+                    catch { throw "NvApp.nvi is no longer valid XML after the edit. $_" }
+                    $nviNode = @($nviXml.GetElementsByTagName('custom')) | Where-Object { $_.name -eq 'CheckIfNotAnUpgrade' } | Select-Object -First 1
+                    if (-not $nviNode) { throw "NvApp.nvi parses but its CheckIfNotAnUpgrade constraint is gone." }
+                    if ($nviNode.level -ne 'warn') { throw "NvApp.nvi CheckIfNotAnUpgrade level is '$($nviNode.level)', expected 'warn'." }
+                }
+                catch {
+                    try {
+                        [System.IO.File]::WriteAllBytes($nvAppNvi, $nviOriginalBytes)
+                        Write-Warning "NvApp.nvi restored to its previous contents."
+                    }
+                    catch { Write-Warning "COULD NOT restore NvApp.nvi - re-copy it from the source package." }
+                    throw
+                }
+                Write-Host "NvApp.nvi now warns instead of erroring when the installed App is the same version." -ForegroundColor Green
             }
         }
     }
@@ -302,5 +418,6 @@ if (-not $SkipInstallerSelectable) {
 
 Write-Host ""
 Write-Host "PhysX and the NVIDIA App will now be offered for the whitelisted GPUs, both ticked by" -ForegroundColor Green
-Write-Host "default and both possible to untick under Custom Installation Options." -ForegroundColor Green
-Write-Host "Not verified through a real install - confirm on your own hardware." -ForegroundColor Yellow
+Write-Host "default and both possible to untick under Custom Installation Options. Installing the" -ForegroundColor Green
+Write-Host "package puts the bundled NVIDIA App back instead of skipping it as 'not an upgrade'." -ForegroundColor Green
+Write-Host "The App install itself is not verified through a real install - confirm on your own hardware." -ForegroundColor Yellow

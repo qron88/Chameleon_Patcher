@@ -61,9 +61,16 @@ when one is missing, naming each tool and offering a button that opens its downl
 7-Zip download page**, **Open the Windows SDK download page**, or both. Nothing is unpacked and nothing
 is changed at that point. The check exists because the catalog rebuild takes tens of minutes: finding
 out the SDK is missing after a multi-GB unpack is the expensive order. It then verifies the source and,
-if that fails, asks before overriding. Ticking "Build for this PC only" on a machine this toolkit does
-not unlock gets a dialog offering the portable build instead, and answering yes unticks the box so the
-log header and the output folder name reflect what was actually built.
+if that fails, asks before overriding. The window opens with **"Build for this PC only"** ticked - the
+fast, this-PC-only build is what a run here usually means; unticking it builds the portable package
+instead. On a machine this toolkit does not unlock the run asks first, and answering yes unticks the
+box so the log header and the output folder name reflect what was actually built.
+
+When the output folder already exists the app always asks before touching it: yes deletes the folder
+and patches again, no stops the run with the folder untouched. There is no checkbox for this any more -
+the question is the whole control. The path must also pass `IsPlausibleOutputFolder` before any delete
+can run, because it came back from a child process's stdout and a recursive delete must never be
+pointed at something that is not a patch output.
 
 Closing the window mid-run asks first, then ends the pipeline's `powershell.exe` and everything it
 started (7z, Inf2Cat, signtool) and records it. What the run had built so far stays in

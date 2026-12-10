@@ -11,7 +11,7 @@ Point it at a downloaded driver `.exe`. It verifies the source, unpacks, patches
 it, and leaves a plain folder you install from: `<name>_Patched`.
 
 <p align="center">
-  <img src="docs/images/main-window.png" alt="The Chameleon Patcher window: a driver package field, four options and a Start Patching button" width="562">
+  <img src="docs/images/main-window.png" alt="The Chameleon Patcher window: a driver package field, three options and a Start Patching button" width="562">
 </p>
 
 ## Contents
@@ -61,9 +61,9 @@ end to end is listed under [Coverage and limits](docs/pipeline.md#coverage-and-l
    `.\Source\Build.ps1`. It is a single file and runs from anywhere.
 3. **Download the NVIDIA driver** you want from nvidia.com - or let NVIDIA App download it; the
    patcher finds that copy on its own.
-4. **Run the app**, pick the driver `.exe`, press **Start Patching**. A full package takes tens of
-   minutes, almost all of it in the catalog rebuild; ticking *Build for this PC only* brings that down
-   to a few minutes.
+4. **Run the app**, pick the driver `.exe`, press **Start Patching**. The run is fast by default -
+   *Build for this PC only* is ticked and drops the INFs that cannot match this PC; untick it for a
+   portable package, which takes tens of minutes, almost all of it in the catalog rebuild.
 5. **Install** from the `<name>_Patched` folder: run its `setup.exe` and leave the *Chameleon GPU
    cert.* box ticked. Details:
    [Installing the patched driver](#installing-the-patched-driver).
@@ -107,10 +107,9 @@ details** opens the live log. When it finishes it offers to launch the patched `
 
 | Option | Default | What it does |
 |---|---|---|
+| Build for this PC only - much faster, but not portable to other machines | **on** | Drops the OEM INFs that cannot match this PC, which cuts the catalog rebuild from tens of minutes to a few. On a machine this toolkit does not unlock the app offers the portable build instead. See [Making a run finish in minutes](docs/pipeline.md#making-a-run-finish-in-minutes). |
+| Add a certificate-trust checkbox to the installer | **on** | Adds a *Chameleon GPU cert.* row to `setup.exe`'s custom options that trusts the signing certificate during install. Off: `setup.exe` changes no trust settings and you run `Approve-DriverPatchCert.ps1` yourself. |
 | Sign with an existing certificate from a .pfx file | off | For signing with a key exported from another PC. Shows the `.pfx` and password fields. Normally leave it off: each run then mints a one-time certificate and deletes its key after signing. |
-| Add a certificate-trust checkbox to the installer, ticked by default (recommended) | **on** | Adds a *Chameleon GPU cert.* row to `setup.exe`'s custom options that trusts the signing certificate during install. Off: `setup.exe` changes no trust settings and you run `Approve-DriverPatchCert.ps1` yourself. |
-| Build for this PC only - much faster, but not portable to other machines | off | Drops the OEM INFs that cannot match this PC, which cuts the catalog rebuild from tens of minutes to a few. See [Making a run finish in minutes](docs/pipeline.md#making-a-run-finish-in-minutes). |
-| Delete the output folder first if it already exists | off | Off: an existing output folder stops the run. On: the app asks once more, then removes it. |
 
 **If NVIDIA App has already downloaded a driver**, the app offers it when the window opens, so you can
 skip the download and the unpack:
@@ -127,6 +126,9 @@ Good to know:
 
 - **A run that fails never leaves `<name>_Patched` behind.** Work happens in `<name>_Patched.partial`,
   which gets its final name only after every step has passed; the next run removes a leftover one.
+- **An existing output folder is asked about, never replaced on its own.** When `<name>_Patched`
+  already exists the app asks whether to delete it: yes removes it and patches again, no stops the
+  run with the folder untouched.
 - **A source that is not verifiably NVIDIA's is refused**, with a question before overriding. What is
   and is not checked: [Source verification](docs/pipeline.md#source-verification).
 - **Every run writes a log** to `Logs\patch-YYYYMMDD-HHMMSS.log`; **Open log folder** takes you there.
@@ -190,6 +192,12 @@ pnputil /add-driver "<name>_Patched\Display.Driver\nv_dispi.inf" /install
 
 Use the main display INF that is actually in that folder - its name varies by release
 (`nv_dispig.inf`, `nv_dispsi.inf`).
+
+Under Custom Installation the **NVIDIA App** row is ticked, and leaving it ticked is the safe choice:
+the installer removes the App it finds before it decides whether the bundled copy is an upgrade, so a
+machine that ends up with that row unticked can lose the App without being told. Untick it only if you
+do not want the App at all. The reasoning and the measurement are in
+[PhysX and the NVIDIA App](docs/pipeline.md#the-nvidia-app-is-removed-and-put-back).
 
 Before installing either way, look at every catalog, not at the run's summary line:
 `Sign-DriverPackage.ps1` signs the catalogs the INFs declare and **leaves the rest carrying NVIDIA's

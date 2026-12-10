@@ -58,6 +58,35 @@ namespace ChameleonPatcherGui
             btnBrowseFolder.Click += (s, e) => BrowseFolder(txtDriverPath);
             grpDriver.Controls.AddRange(new Control[] { lblDriverHint, txtDriverPath, btnBrowseExe, btnBrowseFolder });
 
+            // On by default, and first in the window: the run this tool exists for is the one for
+            // THIS PC. Dropping the ~41 OEM display INFs that cannot match this PC made the run
+            // about seven times faster (616.86: about 57 minutes down to 7.6, almost all of it in
+            // the catalog rebuild), and with the box off by default every run paid the universal
+            // rebuild unless the user knew to tick it. The pipeline's own default stays off - a
+            // console run may want the portable package; only the GUI chooses. On a machine this
+            // toolkit does not unlock the run is asked instead of going through with a build that
+            // has nothing to unlock (ConfirmPrunedBuildIsWorthItAsync, MainForm.Pipeline.cs).
+            chkPruneInfs = new CheckBox
+            {
+                Text = "Build for this PC only - much faster, but not portable to other machines",
+                Left = 20,
+                Top = 123,
+                Width = 525,
+                Checked = true
+            };
+
+            // Ticked by default, which is what the installer row does at install time anyway. The
+            // label lost ", ticked by default (recommended)": the box was the longest line in the
+            // window and repeated what the tick already says.
+            chkAddInstallerOption = new CheckBox
+            {
+                Text = "Add a certificate-trust checkbox to the installer",
+                Left = 20,
+                Width = 525,
+                Checked = true
+            };
+
+            // Last of the three options - an escape hatch, not something a normal run touches.
             // The .pfx fields are hidden unless asked for. The normal case needs neither: since
             // 1.3.0 the pipeline mints a one-time certificate for each run and deletes its key
             // after signing - no password, nothing to find or keep. A .pfx only matters for signing with an EXISTING certificate exported from
@@ -69,7 +98,6 @@ namespace ChameleonPatcherGui
             {
                 Text = "Sign with an existing certificate from a .pfx file",
                 Left = 20,
-                Top = 123,
                 Width = 525
             };
             chkUsePfx.CheckedChanged += (s, e) =>
@@ -103,29 +131,6 @@ namespace ChameleonPatcherGui
             var lblPassword = new Label { Text = "Password:", Left = 10, Top = 89, Width = 120, Height = 18 };
             txtPassword = new TextBox { Name = "txtPassword", Left = 135, Top = 86, Width = 280, PasswordChar = '*' };
             grpCert.Controls.AddRange(new Control[] { lblCertHintTicked, lblCertHintUnticked, txtCertPath, btnBrowseCert, lblPassword, txtPassword });
-
-            chkAddInstallerOption = new CheckBox
-            {
-                Text = "Add a certificate-trust checkbox to the installer, ticked by default (recommended)",
-                Left = 20,
-                Width = 525,
-                Checked = true
-            };
-            // Off by default, matching the pipeline's own default. Ticking it makes the run about
-            // seven times faster by dropping the ~41 OEM display INFs that cannot match this PC,
-            // at the cost of a package that only installs here.
-            chkPruneInfs = new CheckBox
-            {
-                Text = "Build for this PC only - much faster, but not portable to other machines",
-                Left = 20,
-                Width = 525
-            };
-            chkOverwrite = new CheckBox
-            {
-                Text = "Delete the output folder first if it already exists",
-                Left = 20,
-                Width = 525
-            };
 
             btnStart = new Button
             {
@@ -183,7 +188,7 @@ namespace ChameleonPatcherGui
 
             Controls.AddRange(new Control[]
             {
-                grpDriver, chkUsePfx, grpCert, chkAddInstallerOption, chkPruneInfs, chkOverwrite,
+                grpDriver, chkPruneInfs, chkAddInstallerOption, chkUsePfx, grpCert,
                 btnStart, progressBar, lblStep, btnToggleDetails, btnOpenLog, detailsPanel, lblStatus
             });
 
@@ -192,28 +197,35 @@ namespace ChameleonPatcherGui
         }
 
         /// <summary>
-        /// Places everything below the .pfx checkbox in one top-to-bottom pass and sizes the
+        /// Places everything below the driver group in one top-to-bottom pass and sizes the
         /// window to fit, so showing or hiding the .pfx fields or the log panel moves the rest
         /// instead of leaving a gap or overlapping it. Each row starts where the previous one
         /// ends, which also rules out the kind of overlap that clipped the "Select .exe..." button.
+        /// The options are placed in the order BuildUi creates them - for-this-PC-only first,
+        /// the installer's certificate row second, the .pfx checkbox last with its fields
+        /// directly below it when ticked.
         /// </summary>
         private void LayoutForm()
         {
             SuspendLayout();
 
-            int y = chkUsePfx.Bottom;
+            int y = chkPruneInfs.Bottom;
+            chkAddInstallerOption.Top = y;
+            y = chkAddInstallerOption.Bottom;
+
+            chkUsePfx.Top = y;
             grpCert.Visible = chkUsePfx.Checked;
             if (grpCert.Visible)
             {
-                grpCert.Top = y + 3;
+                grpCert.Top = chkUsePfx.Bottom + 3;
                 y = grpCert.Bottom + 8;
             }
+            else
+            {
+                y = chkUsePfx.Bottom;
+            }
 
-            chkAddInstallerOption.Top = y;
-            chkPruneInfs.Top = chkAddInstallerOption.Bottom;
-            chkOverwrite.Top = chkPruneInfs.Bottom;
-
-            btnStart.Top = chkOverwrite.Bottom + 8;
+            btnStart.Top = y + 8;
             progressBar.Top = btnStart.Bottom + 10;
             lblStep.Top = progressBar.Bottom + 4;
             btnToggleDetails.Top = lblStep.Bottom + 4;
@@ -322,7 +334,6 @@ namespace ChameleonPatcherGui
             txtPassword.Enabled = enabled;
             chkAddInstallerOption.Enabled = enabled;
             chkPruneInfs.Enabled = enabled;
-            chkOverwrite.Enabled = enabled;
         }
     }
 }
