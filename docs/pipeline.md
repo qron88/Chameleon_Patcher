@@ -367,6 +367,7 @@ That is what was measured on 2026-12-10 with 621.51:
 | 15:47 | 621.51 patched by 1.3.1. The `setup.cfg` the installer used (`Installer2\installer.{2CC4CD35-...}\setup.cfg`) carries `userSelectable="true"` and `level="warn"`, and the options page still lists only driver, cert, PhysX and HD Audio. Only the App's EULA and privacy files are staged. |
 | 15:51 | Second run, after installing the App by hand. The App is removed again at 15:52:05, nothing is put back. |
 | 16:26 | 621.51 rebuilt with the upgrade check removed from both files. Still no row: `[SectionExtraGPU25B8_1]` carries `NoNVAPPSupportOEM = 1` and `NoNVAPPSupportUDA = 1` (cause 1 above). |
+| 16:52 | 621.51 rebuilt with both fixes. The options page lists the NVIDIA App row; after the install `C:\Program Files\NVIDIA Corporation\NVIDIA App` is back (16:52:34) and `NVIDIA App.exe` 11.0.9.585 runs from 16:52:38. |
 
 The script therefore **removes** that constraint from both files instead of downgrading it. The
 constraints that read the INF support flags stay, so the App is still not offered on hardware NVIDIA

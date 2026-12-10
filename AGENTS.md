@@ -343,13 +343,12 @@ files round-trip byte for byte).
 ## Known open items (real, documented, not yet done)
 
 - Narrowing `RM1457588` to reachable sections - needs a hardware install test.
-- The NVIDIA App fixes (the `NoNVAPPSupport*` removal and the `CheckIfNotAnUpgrade` removals) have not
-  been through a real install. What is measured is the failure on 2026-12-10: the installed App's
-  folders gone, no `Display.NvApp` entry in `Installer2`, and the row absent from the options page on
-  every 621.51 run - with `NoNVAPPSupportUDA/OEM = 1` in the section the GPU uses (16:26, 1.3.1) and
-  with `userSelectable="true"` plus `level="warn"` staged in the `setup.cfg` the installer read (15:47).
-  That the row now appears and the bundled App copies itself back is the same trace read forwards, not
-  an observation. Confirm on hardware before claiming it.
+- The NVIDIA App fixes (the `NoNVAPPSupport*` removal and the `CheckIfNotAnUpgrade` removals) are
+  measured through ONE real install: 2026-12-10, 621.51, RTX A2000m (DEV_25B8), Windows 11 26200 - the
+  row was offered and the App was back afterwards (`NVIDIA App.exe` 11.0.9.585, folder written
+  16:52:34). The same machine had the same App version installed before; not measured: a machine whose
+  App is newer than the bundled one (expected to be downgraded, accepted cost), a machine with no App
+  record at all, other GPUs, and which of the two fixes alone would have sufficed.
 - The installer's certificate row has no uninstall phase; trust outlives the driver.
 - One-physical-line matchers (see the gate) - waiting for a single shared INF model.
 - The `.pfx` failure is still recognised by a phrase in the run's output (the queries are JSON).

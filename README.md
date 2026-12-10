@@ -199,7 +199,8 @@ with that row unticked loses the App without being told. Untick it only if you d
 all. The patched package removes the two things that hid that row: the `NoNVAPPSupport*` lines the
 unlocked GPU's INF section inherited from an OEM template ("no NVIDIA App for this device"), and the
 installer's own "is this an upgrade" check, which on a machine whose App was already removed once
-answered "already installed" forever. Neither fix has been through a real install yet. The reasoning and the
+answered "already installed" forever. Measured on an RTX A2000m with 621.51: the row is offered and
+the App is back after the install. The reasoning and the
 measurement are in
 [PhysX and the NVIDIA App](docs/pipeline.md#the-nvidia-app-is-removed-and-put-back).
 

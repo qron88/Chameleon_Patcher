@@ -28,7 +28,10 @@ be in the README are under [Reference notes](#reference-notes) at the end of thi
      does not flag stays as shipped. `NoNVAPPSupport = 0` is not an off-switch and is left alone.
      Run on a copy of the INFs of that same 621.51 package: 24 lines removed (OEM and UDA in 12
      spliced or cloned sections, `SectionExtraGPU25B8_1` included), no other line changed, and a
-     second run changed nothing. Not yet confirmed through a real install.
+     second run changed nothing. Confirmed through a real install on 2026-12-10 (RTX A2000m,
+     DEV_25B8, Windows 11 26200): the package rebuilt with this fix listed the NVIDIA App row on the
+     options page, and after the install `C:\Program Files\NVIDIA Corporation\NVIDIA App` existed
+     again (16:52:34) with `NVIDIA App.exe` 11.0.9.585 running from 16:52:38.
   2. **`CheckIfNotAnUpgrade` hid the row even after that.** The App's sub-package carries
      `<custom name="CheckIfNotAnUpgrade" level="skip">` in `setup.cfg` and the same check as
      `level="error"` in `NvApp\NvApp.nvi`, and the check is evaluated while the installer decides
