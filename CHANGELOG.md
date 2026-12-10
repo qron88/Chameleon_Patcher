@@ -8,7 +8,7 @@ The version is declared in the assembly attributes at the top of `Source\Chamele
 and nowhere else; see [Version](docs/development.md#version). Design notes and measurements that used to
 be in the README are under [Reference notes](#reference-notes) at the end of this file.
 
-## [Unreleased]
+## [1.3.1] - 2026-12-10
 
 ### Fixed
 - **The NVIDIA App row never appeared, and the driver install removed an App that was already
