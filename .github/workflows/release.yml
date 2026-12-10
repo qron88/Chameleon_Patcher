@@ -87,12 +87,21 @@ jobs:
           $pattern = "(?ms)^## \[$([regex]::Escape($version))\].*?(?=^## \[|\z)"
           $m = [regex]::Match((Get-Content -LiteralPath CHANGELOG.md -Raw), $pattern)
           $notes = if ($m.Success) { $m.Value.Trim() } else { "See CHANGELOG.md for what changed in $tag." }
+          # Windows PowerShell 5.1 does not escape the double quotes inside an argument when it
+          # builds the command line for a native command, so --notes $notes arrives at gh split at
+          # every quote the changelog carries ("no NVIDIA App for this GPU" and friends): the
+          # fragments after the first one become positional file arguments and gh answers
+          # "no matches found for `NVIDIA`" - measured on the v1.3.1 tag (run 48589551921) and
+          # reproduced against a throwaway repository. The notes travel in a file instead, whose
+          # path is one plain token; --notes-file sends the same text (round trip verified).
+          $notesFile = Join-Path $env:RUNNER_TEMP 'release-notes.md'
+          [System.IO.File]::WriteAllText($notesFile, $notes, (New-Object System.Text.UTF8Encoding($false)))
           gh release view $tag 2> $null | Out-Null
           if ($LASTEXITCODE -ne 0) {
-              gh release create $tag --title $tag --notes $notes --verify-tag
+              gh release create $tag --title $tag --notes-file $notesFile --verify-tag
               if ($LASTEXITCODE -ne 0) { throw 'gh release create failed.' }
           } else {
-              gh release edit $tag --notes $notes
+              gh release edit $tag --notes-file $notesFile
               if ($LASTEXITCODE -ne 0) { throw 'gh release edit failed.' }
           }
           # --clobber: the file built here, from the tagged commit, is the one the hash describes.
