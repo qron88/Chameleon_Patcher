@@ -1,12 +1,15 @@
 # Tests for the NVIDIA App half of Enable-OptionalComponents.ps1.
 #
 # Why this file exists: on 2026-12-10 a patched 621.51 package installed the driver and left the
-# machine without NVIDIA App. setup.exe removed the installed App before it evaluated the bundled
-# copy, and the same version (11.0.9.585) then failed the "is this an upgrade" check - which is a
-# "skip" in setup.cfg and an "error" in NvApp.nvi - so nothing was put back and the package's
-# continueOnFailure="true" kept quiet about it. The script now turns both levels into "warn", so the
-# bundled App installs over an equal copy. These tests pin that, and pin the byte-faithfulness of the
-# edit: setup.cfg and the .nvi manifest are NVIDIA's own files, only two attribute values may change.
+# machine without NVIDIA App - twice. The measured sequence: setup.exe emptied the App's folders, the
+# installer still recorded Display.NvApp/11.0.9.585 as installed (Installer2\Configs), and the
+# CheckIfNotAnUpgrade constraint in the App's own sub-package then answered "a newer or a same version
+# is present" and kept the component off the options page altogether. The row never appeared, so no
+# level, no tick and no continueOnFailure could install it: the component was never selected.
+#
+# The script therefore REMOVES that constraint from Display.NvApp's block in setup.cfg and from
+# NvApp\NvApp.nvi, and makes the row user-selectable. These tests pin that, and pin that nothing else
+# in either file moves: both are NVIDIA's own files, and the catalog hashes what the pipeline writes.
 #
 # Pester 3.4.0 syntax (the version shipped with PowerShell 5.1, so the same file runs on 5.1 and 7).
 #
@@ -89,6 +92,7 @@ function New-NvAppFixture {
     else {
         $cfg += "`t`t<sub-package name=`"Display.NvApp`" disposition=`"default`" userSelectable=`"false`" title=`"`${{CapitalizedNvAppTitle}}`">"
         $cfg += "`t`t`t<constraints>"
+        $cfg += "`t`t`t`t<os min=`"10.0`" name=`"OperatingSystemSupportCheck`" level=`"silent`" text=`"os`"/>"
         $cfg += "`t`t`t`t<custom name=`"CheckIfNotAnUpgrade`" level=`"skip`" text=`"`${{NotAnUpgradeMessage}}`"/>"
         $cfg += "`t`t`t</constraints>"
         $cfg += "`t`t</sub-package>"
@@ -110,7 +114,7 @@ function New-NvAppFixture {
             "`t</constraints>"
             "`t<phases>"
             "`t`t<standard phase=`"deleteNvAppPackageDir`" when=`"install`">"
-            "`t`t`t<deleteFile target=`"`${{InstallLocation}}\*.*`"/>"
+            "`t`t`t<deleteFile target=`"`${{InstallLocation}}\\*.*`"/>"
             "`t`t</standard>"
             "`t</phases>"
             '</nvi>'
@@ -144,7 +148,7 @@ function Invoke-OptionalComponents {
     & (Join-Path $script:ScriptsDir 'Enable-OptionalComponents.ps1') -PackageRoot $Root -WhitelistPath $Whitelist -SkipInstallerSelectable:$SkipInstallerSelectable -WarningAction SilentlyContinue | Out-Null
 }
 
-Describe 'NVIDIA App: offered, and installed over an equal copy (1.3.1)' {
+Describe 'NVIDIA App: offered again, and installed over a same-version record (1.3.1)' {
     $fx = New-NvAppFixture -Hint 'nvapp-ok'
     try {
         $cfgBefore = [System.IO.File]::ReadAllText($fx.SetupCfg)
@@ -159,31 +163,46 @@ Describe 'NVIDIA App: offered, and installed over an equal copy (1.3.1)' {
             $node.userSelectable | Should Be 'true'
         }
 
-        It 'turns the setup.cfg upgrade check into a warning, so the bundled App installs' {
-            (Get-NvAppGate -SetupCfg $fx.SetupCfg).level | Should Be 'warn'
+        It 'removes the setup.cfg upgrade check, so the row is not hidden' {
+            (Get-NvAppGate -SetupCfg $fx.SetupCfg) | Should BeNullOrEmpty
         }
 
-        It 'turns the NvApp.nvi upgrade check into a warning as well' {
-            $xml = [xml]$nviAfter
-            $node = @($xml.GetElementsByTagName('custom')) | Where-Object { $_.name -eq 'CheckIfNotAnUpgrade' } | Select-Object -First 1
-            $node.level | Should Be 'warn'
+        It 'leaves the constraints that read the INF flags alone' {
+            $xml = [xml]$cfgAfter
+            $node = @($xml.GetElementsByTagName('sub-package')) | Where-Object { $_.name -eq 'Display.NvApp' } | Select-Object -First 1
+            $os = @($node.ChildNodes) | Where-Object { $_.Name -eq 'constraints' } | ForEach-Object { @($_.ChildNodes) } |
+                Where-Object { $_.name -eq 'OperatingSystemSupportCheck' } | Select-Object -First 1
+            $os.level | Should Be 'silent'
         }
 
         It 'leaves the same-named constraint of another sub-package exactly as shipped' {
             (Get-NvAppGate -SetupCfg $fx.SetupCfg -SubPackage 'Display.Driver').level | Should Be 'skip'
         }
 
-        It 'changes only the two attribute values in setup.cfg - no re-serialisation' {
-            $expected = $cfgBefore.Replace('userSelectable="false"', 'userSelectable="true"')
-            $expected = $expected.Replace('<custom name="CheckIfNotAnUpgrade" level="skip" text="${{NotAnUpgradeMessage}}"/>',
-                                          '<custom name="CheckIfNotAnUpgrade" level="warn" text="${{NotAnUpgradeMessage}}"/>')
+        It 'removes exactly one CheckIfNotAnUpgrade element from setup.cfg' {
+            $before = ([regex]::Matches($cfgBefore, 'CheckIfNotAnUpgrade')).Count
+            $after = ([regex]::Matches($cfgAfter, 'CheckIfNotAnUpgrade')).Count
+            $after | Should Be ($before - 1)
+        }
+
+        It 'changes nothing else in setup.cfg - the gate line goes, the attribute flips' {
+            # The gate sits alone on its line: removing the element takes the whole line with it, so
+            # no blank line is left where it used to be.
+            $gateLine = "`t`t`t`t<custom name=`"CheckIfNotAnUpgrade`" level=`"skip`" text=`"`${{NotAnUpgradeMessage}}`"/>`r`n"
+            $expected = $cfgBefore.Replace('userSelectable="false"', 'userSelectable="true"').Replace($gateLine, '')
             $cfgAfter | Should Be $expected
         }
 
-        It 'changes only the one attribute value in NvApp.nvi' {
-            $expected = $nviBefore.Replace('<custom name="CheckIfNotAnUpgrade" level="error" text="${{NotAnUpgradeMessage}}"/>',
-                                           '<custom name="CheckIfNotAnUpgrade" level="warn" text="${{NotAnUpgradeMessage}}"/>')
-            $nviAfter | Should Be $expected
+        It 'removes the NvApp.nvi upgrade check and keeps its other constraints' {
+            $xml = [xml]$nviAfter
+            (@($xml.GetElementsByTagName('custom')) | Where-Object { $_.name -eq 'CheckIfNotAnUpgrade' }) | Should BeNullOrEmpty
+            $safe = @($xml.GetElementsByTagName('custom')) | Where-Object { $_.name -eq 'CheckNotSafeMode' } | Select-Object -First 1
+            $safe.level | Should Be 'silent'
+        }
+
+        It 'changes nothing else in NvApp.nvi' {
+            $gateLine = "`t`t<custom name=`"CheckIfNotAnUpgrade`" level=`"error`" text=`"`${{NotAnUpgradeMessage}}`"/>`r`n"
+            $nviAfter | Should Be $nviBefore.Replace($gateLine, '')
         }
 
         It 'is idempotent - a second run leaves both files byte for byte as they are' {
@@ -224,7 +243,7 @@ Describe 'NVIDIA App: a package that does not bundle the App' {
 
         It 'still patches setup.cfg instead of failing the run' {
             $run | Should BeNullOrEmpty
-            (Get-NvAppGate -SetupCfg $fx.SetupCfg).level | Should Be 'warn'
+            (Get-NvAppGate -SetupCfg $fx.SetupCfg) | Should BeNullOrEmpty
         }
 
         It 'does not create a manifest it was not given' {
@@ -248,8 +267,7 @@ Describe 'NVIDIA App: setup.cfg it cannot edit is left byte for byte alone' {
 
         It 'still fixes the component manifest' {
             $xml = [xml][System.IO.File]::ReadAllText($fx.Nvi)
-            $node = @($xml.GetElementsByTagName('custom')) | Where-Object { $_.name -eq 'CheckIfNotAnUpgrade' } | Select-Object -First 1
-            $node.level | Should Be 'warn'
+            (@($xml.GetElementsByTagName('custom')) | Where-Object { $_.name -eq 'CheckIfNotAnUpgrade' }) | Should BeNullOrEmpty
         }
     }
     finally { Remove-ScratchDir -Path $fx.Root }

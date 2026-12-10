@@ -194,9 +194,11 @@ Use the main display INF that is actually in that folder - its name varies by re
 (`nv_dispig.inf`, `nv_dispsi.inf`).
 
 Under Custom Installation the **NVIDIA App** row is ticked, and leaving it ticked is the safe choice:
-the installer removes the App it finds before it decides whether the bundled copy is an upgrade, so a
-machine that ends up with that row unticked can lose the App without being told. Untick it only if you
-do not want the App at all. The reasoning and the measurement are in
+`setup.exe` removes the App it finds before it looks at the bundled copy, so a machine that ends up
+with that row unticked loses the App without being told. Untick it only if you do not want the App at
+all. The patched package also drops the installer's own "is this an upgrade" check, because on a
+machine whose App was already removed once it could hide the row completely. The reasoning and the
+measurement are in
 [PhysX and the NVIDIA App](docs/pipeline.md#the-nvidia-app-is-removed-and-put-back).
 
 Before installing either way, look at every catalog, not at the run's summary line:

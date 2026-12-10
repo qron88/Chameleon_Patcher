@@ -335,23 +335,33 @@ and `-SkipOptionalComponents` skips it.
 ### The NVIDIA App is removed and put back
 
 The App needs one more fix that PhysX does not, because it is the one component that can leave a
-machine worse off than before the install. `setup.exe` removes the installed App **before** it
-decides whether the bundled copy is an upgrade, and that check - `<custom name="CheckIfNotAnUpgrade">`
-in `setup.cfg` (`level="skip"`) and in `NvApp\NvApp.nvi` (`level="error"`) - then answers "a newer
-or a same version is present" for the copy it has just deleted and skips the component. Measured
-2026-12-10 with 621.51 patched by 1.3.0, where the installed standalone App and the bundled one were
-both 11.0.9.585: the App's folders went away at 13:37:32-13:37:36, `Installer2` never received a
-`Display.NvApp` entry, the driver installed, and the App was simply gone - quietly, because the
-package is `continueOnFailure="true"`.
+machine worse off than before the install. The App's sub-package carries
+`<custom name="CheckIfNotAnUpgrade">` in `setup.cfg` (`level="skip"`) and in `NvApp\NvApp.nvi`
+(`level="error"`). That check asks "is the App already here at the same or a newer version", and
+while `setup.exe` empties the App's folders it leaves the installer's own record behind
+(`HKLM\SOFTWARE\NVIDIA Corporation\Installer2\Configs\Display.NvApp/<version>`), so the answer stays
+"yes" for a machine whose files are already gone. When the check fails the component is dropped
+**before the options page** - not skipped at install time - so no level, no tick and no
+`continueOnFailure` can bring it back.
 
-The script therefore also turns both of those checks into `level="warn"`, so the bundled App installs
-instead of being skipped. Cost, accepted: an App that is **newer** than the one the package bundles
-is replaced by the bundled version rather than kept. The alternative measured on this hardware is no
-App at all. `-SkipInstallerSelectable` leaves `setup.cfg` and `NvApp.nvi` as shipped.
+That is what was measured on 2026-12-10 with 621.51:
 
-It deliberately does **not** delete the `setup.cfg` constraints: that would force these components on
-for every GPU, including ones NVIDIA flagged as unsupported. Most whitelisted devices get a freshly
-spliced `SectionExtraGPU*` section, so the change lands only on them. When a whitelisted device reuses a
+| When | What |
+|---|---|
+| 13:37:32-13:37:36 | The App's folders under `Program Files`, `ProgramData` and `%LOCALAPPDATA%` are emptied, before `setup.exe` even stages its package (13:38:00). `Installer2` never receives a `Display.NvApp` entry. |
+| 15:47 | 621.51 patched by 1.3.1. The `setup.cfg` the installer used (`Installer2\installer.{2CC4CD35-...}\setup.cfg`) carries `userSelectable="true"` and `level="warn"`, and the options page still lists only driver, cert, PhysX and HD Audio. Only the App's EULA and privacy files are staged. |
+| 15:51 | Second run, after installing the App by hand. The App is removed again at 15:52:05, nothing is put back. |
+
+The script therefore **removes** that constraint from both files instead of downgrading it. The
+constraints that read the INF support flags stay, so the App is still not offered on hardware NVIDIA
+does not flag. Cost, accepted: an App that is **newer** than the one the package bundles is replaced
+by the bundled version rather than kept - the alternative measured on this hardware is no App at all.
+`-SkipInstallerSelectable` leaves `setup.cfg` and `NvApp.nvi` as shipped.
+
+It deliberately does **not** delete the `setup.cfg` constraints that read the INF flags: that would
+force these components on for every GPU, including ones NVIDIA flagged as unsupported. Most whitelisted
+devices get a freshly spliced `SectionExtraGPU*` section, so the change lands only on them. When a
+whitelisted device reuses a
 stock section that other devices also use, the section is **cloned** as `<section>_ChameleonOpt` and
 only the whitelisted lines are repointed - editing it in place switched PhysX/App on for unrelated GPUs
 (seen on 621.24: `Section017`, `Section139`, `Section141`). One asymmetry: this step only **warns** when
